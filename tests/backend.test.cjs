@@ -81,3 +81,44 @@ test('invite failure preserves token for transient errors and removes only defin
     assert.equal(pending.has('pendingInvite'),![400,404,410,422].includes(status),'HTTP '+status);
   }
 });
+
+test('denied edit is archived atomically and survives a later server pull',async()=>{
+ const {db,context:c}=fixture();await c.doPersist();const pending=structuredClone(db.stores.get('outbox').get('farms:f'));
+ db.failCommit=true;await assert.rejects(c.acknowledgeSync('farms:f',pending,{status:'denied'},'f'));
+ assert.ok(db.stores.get('outbox').has('farms:f'));assert.equal(db.stores.get('conflicts').size,0);
+ await c.acknowledgeSync('farms:f',pending,{status:'denied'},'f');
+ assert.equal(db.stores.get('outbox').size,0);assert.equal(db.stores.get('conflicts').get('farms:f').mine.name,'Initial');
+ await c.receiveSync('farms','f',{name:'Server'},false,3);
+ const saved=db.stores.get('conflicts').get('farms:f');assert.equal(saved.mine.name,'Initial');assert.equal(saved.server.data.name,'Server');assert.equal(c.S.farms[0].name,'Initial');
+});
+test('late denial archives the newest local edit without removing its pending send',async()=>{
+ const {db,context:c}=fixture();await c.doPersist();const old=structuredClone(db.stores.get('outbox').get('farms:f'));
+ c.S.farms[0].name='Newest';await c.doPersist();await c.acknowledgeSync('farms:f',old,{status:'denied'},'f');
+ assert.equal(db.stores.get('outbox').get('farms:f').data.name,'Newest');assert.equal(db.stores.get('conflicts').get('farms:f').mine.name,'Newest');
+});
+function pullFixture(responses){
+ const meta=new Map([['cursor:f','90'],['role:f','viewer']]),urls=[],received=[];const f={};
+ const c=vm.createContext({DB:{get:async(s,k)=>meta.get(k),batch:async g=>g.meta.forEach(([k,v])=>meta.set(k,v))},api:async(m,url)=>{urls.push(url);const r=responses.shift();if(r instanceof Error) throw r;return r;},routeKey:r=>r.table,receiveSync:async(...args)=>{received.push(args);return true;},farmById:()=>f,fillSelects(){},refreshAll(){}});
+ vm.runInContext(section('  async function pullFarm(', '  async function uploadPhotos('),c);return {c,meta,urls,received,f};
+}
+test('promotion resets cursor and receives previously hidden financial history',async()=>{
+ const {c,meta,urls,received}=pullFixture([{role:'manager',changes:[],cursor:'90',more:false},{role:'manager',changes:[{table:'fin',id:'old',data:{amount:42},version:1}],cursor:'90',more:false}]);
+ await c.pullFarm('f');assert.ok(urls[0].includes('since=90'));assert.equal(urls[1],'/sync?farm_id=f');assert.equal(received[0][1],'old');assert.equal(meta.get('role:f'),'manager');
+});
+test('failed role rescan does not commit cursor or role and can retry after reload',async()=>{
+ const {c,meta}=pullFixture([{role:'manager',changes:[],cursor:'90',more:false},new Error('offline')]);
+ await assert.rejects(c.pullFarm('f'));assert.equal(meta.get('role:f'),'viewer');assert.equal(meta.get('cursor:f'),'90');
+});
+
+function resolver(c){ Object.assign(c,{refreshAll(){},refreshCounts:async()=>{},updatePill(){},render(){},schedule(){}});vm.runInContext(section('  async function resolve(key,choice)', '  async function afterLogin('),c); }
+test('recovery retry keeps its archive if transaction aborts, then queues atomically',async()=>{
+ const {db,context:c}=fixture();await c.doPersist();const e=structuredClone(db.stores.get('outbox').get('farms:f'));await c.acknowledgeSync('farms:f',e,{status:'denied'},'f');resolver(c);
+ const atomic=c.db.atomic.bind(c.db);c.db.atomic=async(names,fn)=>{if(names.includes('conflicts')&&names.includes('records')) db.failCommit=true;return atomic(names,fn);};
+ await assert.rejects(c.resolve('farms:f','mine'));assert.ok(db.stores.get('conflicts').has('farms:f'));assert.equal(db.stores.get('outbox').size,0);
+ c.db.atomic=atomic;await c.resolve('farms:f','mine');assert.equal(db.stores.get('conflicts').size,0);assert.equal(db.stores.get('outbox').get('farms:f').data.name,'Initial');
+});
+test('recovery cannot discard a newer pending edit or an unavailable server copy',async()=>{
+ const {db,context:c}=fixture();await c.doPersist();const e=structuredClone(db.stores.get('outbox').get('farms:f'));await c.acknowledgeSync('farms:f',e,{status:'denied'},'f');resolver(c);
+ await assert.rejects(c.resolve('farms:f','server'),/disponível/);assert.ok(db.stores.get('conflicts').has('farms:f'));
+ c.S.farms[0].name='Latest';await assert.rejects(c.resolve('farms:f','mine'),/mais recente/);assert.equal(db.stores.get('outbox').get('farms:f').data.name,'Latest');
+});

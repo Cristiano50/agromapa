@@ -1,4 +1,4 @@
-AgroMapa v0.8 — app instalável (PWA). Publicado no GitHub Pages. Os dados ficam no aparelho de quem usa; este repositório tem só o código.
+AgroMapa v0.9 — app instalável (PWA). Publicado no GitHub Pages. Os dados ficam no aparelho de quem usa; este repositório tem só o código.
 
 ## Executar e verificar
 
@@ -27,7 +27,7 @@ O mapa no celular mantém a navegação visível, oferece um painel recolhível 
 
 Publique `index.html`, `backup.js`, `storage.js`, `account-store.js`, `account-migration.js`, `sw.js` e os demais recursos juntos. Ao alterar os arquivos da aplicação, atualize o nome de cache em `sw.js` para oferecer a nova versão aos aplicativos instalados. O banco não é apagado por essa atualização.
 
-Os testes de falhas usam uma simulação de IndexedDB; a verificação manual no Chrome cobre a gravação real com a biblioteca `idb` e a leitura após recarregar. A API, as migrações SQL e as políticas de acesso não estão neste repositório; sincronização entre contas/aparelhos exige validação com esse servidor.
+Os testes de falhas usam uma simulação de IndexedDB; a verificação manual no Chrome cobre a gravação real com a biblioteca `idb` e a leitura após recarregar. O núcleo da API, a migração SQL e as políticas de acesso estão em `supabase/`. Ainda exigem implantação e validação em um projeto real antes de ativar a sincronização entre contas/aparelhos.
 
 ## Dados separados por conta
 
@@ -38,3 +38,15 @@ O banco antigo agromapa permanece intacto. A migração copia propriedades locai
 Em Ajustes, uma conta pode copiar explicitamente propriedades do modo local. A origem permanece intacta. Limpar os dados afeta somente o espaço aberto. A separação é lógica, não criptografia nem substituto das políticas de acesso do servidor.
 
 Para verificar o IndexedDB real, abra /tests/browser-accounts.html na prévia e execute os testes. Usam bancos temporários e contas fictícias, cobrindo alternância, fila, fotos e migração nos adaptadores nativo e idb. O login real e a sincronização com o servidor não foram validados: a configuração e o serviço de autenticação não estão neste repositório.
+
+## Configurar o servidor
+
+Consulte [o procedimento de implantação e testes](supabase/DEPLOY.md). O servidor inclui autenticação de cada solicitação, propriedades, registros com versões, conflitos e fotos privadas. O script `tools/configure-cloud.mjs` gera apenas a configuração pública. O teste `tools/verify-cloud-sync.mjs` exige duas contas de teste e abre quatro sessões independentes; sem as credenciais locais, encerra sem executar nem alegar validação remota. Arquivos `.env` não são versionados.
+
+## Recuperação e permissões (v0.9)
+
+Envios recusados são arquivados atomicamente em Alterações preservadas, com download em JSON e reenvio explícito. O recebimento remoto não apaga essa cópia. A resolução também é atômica e recusa sobrescrever uma edição mais recente. Ao mudar o papel, o cliente busca o histórico novamente antes de confirmar o novo cursor. Revogação mantém as cópias locais e a fila, informa o problema e não interrompe outras propriedades. A aba Financeiro é bloqueada conforme a permissão conhecida; isso não remove dados offline já baixados.
+
+Controles de exclusão de tarefas têm área mínima de 44 × 44 px e nomes acessíveis. Recursos externos só são habilitados por config.features (reports, imports, licensedMaps), após disponibilização do respectivo servidor.
+
+Validação completa local: node --test tests/*.test.cjs tests/*.test.mjs. Testes remotos com duas contas continuam dependentes da implantação Supabase; não foram executados nesta revisão.

@@ -1,0 +1,6 @@
+project_id = "agromapa"
+
+[functions.agromapa-api]
+# JWT validation occurs inside the handler with Auth /user. This supports current Auth keys
+# and is not anonymous access: every request except CORS preflight requires a valid user.
+verify_jwt = false

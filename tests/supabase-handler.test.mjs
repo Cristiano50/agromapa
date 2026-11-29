@@ -1,0 +1,32 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createHandler} from '../supabase/functions/agromapa-api/handler.mjs';
+const settings={supabaseUrl:'https://project.supabase.co',anonKey:'public-anon-test',appUrl:'https://example.test/agromapa/'};
+const request=(path,options={})=>new Request('https://project.supabase.co/functions/v1/agromapa-api'+path,{...options,headers:{Authorization:'Bearer test-user-jwt','Content-Type':'application/json',Origin:'https://example.test',...options.headers}});
+test('handler validates the JWT before invoking RPC and forwards only user credentials',async()=>{const calls=[];const handler=createHandler({...settings,fetchImpl:async(url,options)=>{calls.push({url,options});return Response.json(calls.length===1?{id:'A'}:{results:[{status:'ok',version:1}]});}});
+  const result=await handler(request('/sync',{method:'POST',body:JSON.stringify({farm_id:'farm',changes:[]})}));assert.equal(result.status,200);assert.equal(calls.length,2);
+  assert.equal(calls[0].url,settings.supabaseUrl+'/auth/v1/user');assert.equal(calls[1].options.headers.Authorization,'Bearer test-user-jwt');assert.equal(calls[1].options.headers.apikey,'public-anon-test');
+  assert.deepEqual(JSON.parse(calls[1].options.body),{action:'sync.push',payload:{farm_id:'farm',changes:[]}});assert.equal(result.headers.get('Cache-Control'),'no-store');
+});
+test('missing JWT and invalid JWT cannot reach database',async()=>{let calls=0;const handler=createHandler({...settings,fetchImpl:async()=>{calls++;return Response.json({error:'bad token'},{status:401});}});
+  assert.equal((await handler(request('/farms',{headers:{Authorization:''}}))).status,401);assert.equal(calls,0);
+  assert.equal((await handler(request('/farms'))).status,401);assert.equal(calls,1);
+});
+test('CORS blocks unconfigured origins and allows credential headers on preflight',async()=>{const handler=createHandler({...settings,fetchImpl:()=>{throw Error('Must not call upstream');}});
+  assert.equal((await handler(request('/sync',{headers:{Origin:'https://evil.test'}}))).status,403);
+  const preflight=await handler(request('/sync',{method:'OPTIONS'}));assert.equal(preflight.status,204);assert.equal(preflight.headers.get('Access-Control-Allow-Origin'),'https://example.test');assert.match(preflight.headers.get('Access-Control-Allow-Headers'),/apikey/);
+});
+test('database permission errors map to 403 while internal SQL details are hidden',async()=>{
+  for(const [code,expected]of [['42501',403],['22023',400],['P0002',404],['XX000',500]]){let calls=0;const handler=createHandler({...settings,fetchImpl:async()=>Response.json(++calls===1?{id:'A'}:{code,message:'detail'},{status:calls===1?200:400})});
+    const result=await handler(request('/sync?farm_id=f'));assert.equal(result.status,expected);if(expected===500)assert.notEqual((await result.json()).error,'detail');}
+});
+test('invite response uses configured application URL, not client-provided farm name or origin',async()=>{let calls=0;const handler=createHandler({...settings,fetchImpl:async()=>Response.json(++calls===1?{id:'A'}:{token:'secret-token'})});
+  const result=await handler(request('/invites',{method:'POST',body:JSON.stringify({farm_id:'f',role:'viewer',farm_name:'https://evil.test'})}));const data=await result.json();assert.equal(data.link,'https://example.test/agromapa/#convite=secret-token');assert.ok(data.whatsapp.startsWith('https://wa.me/?text='));
+});
+test('unsupported optional services return explicit 501 instead of pretending success',async()=>{const handler=createHandler({...settings,fetchImpl:async()=>Response.json({id:'A'})});
+  for(const path of ['/tiles/token','/laudo','/import'])assert.equal((await handler(request(path))).status,501);
+});
+test('actual streamed payload is bounded even without Content-Length',async()=>{let calls=0;const handler=createHandler({...settings,fetchImpl:async()=>{calls++;return Response.json({id:'A'});}});
+  const result=await handler(request('/sync',{method:'POST',body:JSON.stringify({text:'x'.repeat(2097152)})}));assert.equal(result.status,413);assert.equal(calls,1);
+});
+test('upstream timeout produces recoverable gateway timeout',async()=>{const handler=createHandler({...settings,fetchImpl:async()=>{const error=Error('timeout');error.name='TimeoutError';throw error;}});assert.equal((await handler(request('/farms'))).status,504);});
