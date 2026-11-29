@@ -860,7 +860,7 @@ function limeNeed(r,crop,prnt,v2o){ const c=soilCalc(r); if(c.ctc==null||c.v==nu
 const limeOf=(r,a)=>limeNeed(r,a?.crop,a?.lime?.prnt,a?.lime?.v2);
 
 /* ============================ estado ============================ */
-const DEFAULT_CENTER={lat:-18.936,lng:-46.993};
+const DEFAULT_CENTER={lat:-20.31965,lng:-41.85509};
 let S={ farms:[], farmId:null, areas:[], samples:[], photos:[], ops:[], mip:[], mipPoints:[], stock:[], moves:[], lots:[], weighs:[], health:[], rotations:[], fin:[], tasks:[], rain:[], clots:[], alerts:{items:[],at:null}, forecast:{}, settings:{base:'sat',tab:'painel',layers:{}} };
 const A = () => S.areas.filter(a=>a.farmId===S.farmId);
 const farm = () => S.farms.find(f=>f.id===S.farmId)||S.farms[0];
@@ -885,17 +885,17 @@ const isProdSale=f=>f.type==='receita'&&f.cat==='Venda de produção';
 const isPayroll=f=>f.type==='despesa'&&!!f.payroll&&typeof f.payroll==='object';
 
 function seed(){
-  const fid=uid(); S.farms=[{id:fid,name:'Fazenda Exemplo',city:'Patrocínio – MG',car:'',season:'2026/27',example:true}]; S.farmId=fid;
-  const g1=[{lat:-18.9340,lng:-46.9960},{lat:-18.9342,lng:-46.9918},{lat:-18.9368,lng:-46.9909},{lat:-18.9385,lng:-46.9935},{lat:-18.9374,lng:-46.9966}];
-  const g2=[{lat:-18.9388,lng:-46.9970},{lat:-18.9390,lng:-46.9920},{lat:-18.9425,lng:-46.9922},{lat:-18.9428,lng:-46.9975}];
-  const g3=[{lat:-18.9300,lng:-46.9960},{lat:-18.9302,lng:-46.9915},{lat:-18.9336,lng:-46.9918},{lat:-18.9336,lng:-46.9962}];
+  const fid=uid(); S.farms=[{id:fid,name:'Fazenda Exemplo',city:'Córrego Bom Fim, Manhumirim – MG',car:'',season:'2026/27',example:true}]; S.farmId=fid;
+  const g1=[{lat:-20.31765,lng:-41.85812},{lat:-20.31785,lng:-41.85388},{lat:-20.32045,lng:-41.85297},{lat:-20.32215,lng:-41.85560},{lat:-20.32105,lng:-41.85872}];
+  const g2=[{lat:-20.32245,lng:-41.85913},{lat:-20.32265,lng:-41.85408},{lat:-20.32615,lng:-41.85429},{lat:-20.32645,lng:-41.85963}];
+  const g3=[{lat:-20.31365,lng:-41.85812},{lat:-20.31385,lng:-41.85358},{lat:-20.31725,lng:-41.85388},{lat:-20.31725,lng:-41.85832}];
   const mk=(name,use,crop,pts,alt,extra)=>Object.assign({id:uid(),farmId:fid,name,use,crop,pts,alt,example:true,soil:'',obs:'',model:kb(crop).model,created:Date.now(),season:{}},extra||{});
   S.areas=[ mk('Gleba 1 – Café Catuaí','Lavoura','Café',g1,{min:942,max:981,mean:963},{soil:'Latossolo Vermelho, argiloso',season:{variety:'Catuaí Vermelho IAC 144',plantYear:2019,rowSp:3.5,plantSp:0.7,plants:89500,expYield:'35 sc/ha',price:1200,unit:'sc'},harvests:[{season:'2023/24',scha:31},{season:'2024/25',scha:24},{season:'2025/26',scha:36}]}),
             mk('Pasto da Sede – Braquiária','Pecuária','Pastagem – braquiária',g2,{min:925,max:958,mean:941},{soil:'Latossolo, textura média'}),
             mk('Gleba 2 – Soja','Lavoura','Soja',g3,{min:950,max:972,mean:961},{season:{variety:'BRS 7780 IPRO',plantDate:'2026-10-12',plantYear:2026,rowSp:0.45,plantSp:0.0714,expYield:'65 sc/ha',price:130,unit:'sc'},harvests:[{season:'2025/26',scha:62}]}) ];
   const a1=S.areas[0].id, a2=S.areas[1].id, a3=S.areas[2].id;
   const sm=(areaId,lat,lng,type,code,r)=>({id:uid(),areaId,lat,lng,type,depth:'0-20',code,obs:'',example:true,results:r,at:'2026-09-20'});
-  S.samples=[ sm(a1,-18.9350,-46.9950,'Solo','2026-0411',{ph:5.1,p:8,k:1.9,ca:21,mg:8,hal:38,mo:28,al:2}), sm(a1,-18.9352,-46.9922,'Solo','2026-0412',{ph:4.6,p:4,k:1.1,ca:12,mg:5,hal:52,mo:24,al:6}), sm(a1,-18.9372,-46.9932,'Solo','2026-0413',{ph:5.4,p:12,k:2.6,ca:26,mg:10,hal:30,mo:31,al:0.5}), sm(a1,-18.9365,-46.9955,'Solo','2026-0414',{ph:4.9,p:6,k:1.5,ca:17,mg:6,hal:44,mo:26,al:3.5}), sm(a2,-18.9400,-46.9950,'Solo','2026-0415',{ph:4.8,p:3,k:0.9,ca:10,mg:4,hal:48,mo:19,al:5}), sm(a3,-18.9318,-46.9940,'Solo','2026-0416',{ph:5.2,p:14,k:2.1,ca:24,mg:9,hal:34,mo:27,al:1}) ];
+  S.samples=[ sm(a1,-20.31865,-41.85711,'Solo','2026-0411',{ph:5.1,p:8,k:1.9,ca:21,mg:8,hal:38,mo:28,al:2}), sm(a1,-20.31885,-41.85429,'Solo','2026-0412',{ph:4.6,p:4,k:1.1,ca:12,mg:5,hal:52,mo:24,al:6}), sm(a1,-20.32085,-41.85529,'Solo','2026-0413',{ph:5.4,p:12,k:2.6,ca:26,mg:10,hal:30,mo:31,al:0.5}), sm(a1,-20.32015,-41.85761,'Solo','2026-0414',{ph:4.9,p:6,k:1.5,ca:17,mg:6,hal:44,mo:26,al:3.5}), sm(a2,-20.32365,-41.85711,'Solo','2026-0415',{ph:4.8,p:3,k:0.9,ca:10,mg:4,hal:48,mo:19,al:5}), sm(a3,-20.31545,-41.85610,'Solo','2026-0416',{ph:5.2,p:14,k:2.1,ca:24,mg:9,hal:34,mo:27,al:1}) ];
   S.samples.forEach(s=>{ s.results=soilCalc(s.results); });
   S.stock=[ {id:uid(),farmId:fid,name:'Calcário dolomítico PRNT 80',cat:'Corretivo',unit:'t',qty:18,price:180,min:5,example:true},{id:uid(),farmId:fid,name:'Formulado 20-05-20',cat:'Fertilizante',unit:'kg',qty:4200,price:3.4,min:1000,example:true},{id:uid(),farmId:fid,name:'Fungicida triazol + estrobilurina',cat:'Fungicida',unit:'L',qty:36,price:210,min:10,carencia:30,reentrada:24,example:true},{id:uid(),farmId:fid,name:'Óleo mineral (adjuvante)',cat:'Adjuvante',unit:'L',qty:60,price:22,min:20,example:true},{id:uid(),farmId:fid,name:'Semente soja BRS 7780',cat:'Semente / muda',unit:'sc',qty:6,price:620,min:0,example:true},{id:uid(),farmId:fid,name:'Sal mineral 80 P',cat:'Sal mineral / ração',unit:'kg',qty:600,price:4.9,min:200,example:true},{id:uid(),farmId:fid,name:'Diesel S10',cat:'Combustível',unit:'L',qty:900,price:6.1,min:300,example:true} ];
   const st=n=>S.stock.find(x=>x.name.startsWith(n));
@@ -1521,7 +1521,7 @@ async function dmDownloadFarm(btn){ const f=farm(); if(!f?.boundary){ toast('Dem
 
 /* --- divisa no mapa --- */
 function drawFarm(){ if(!layers.farm) return; layers.farm.clearLayers(); const f=farm(); if(!f?.boundary) return; const ll=f.boundary.pts.map(p=>[p.lat,p.lng]); L.polygon(ll,{color:'#1d2419',weight:6,opacity:.45,fill:false,interactive:false}).addTo(layers.farm); L.polygon(ll,{color:'#ffd23f',weight:3,dashArray:'10 6',fill:false,interactive:false}).addTo(layers.farm); }
-function dmMigrate(){ const f=S.farms.find(x=>x.example); if(f&&!f.boundary&&!f._bSeeded){ const pts=[{lat:-18.9293,lng:-46.9980},{lat:-18.9293,lng:-46.9908},{lat:-18.9330,lng:-46.9906},{lat:-18.9338,lng:-46.9898},{lat:-18.9390,lng:-46.9898},{lat:-18.9434,lng:-46.9915},{lat:-18.9434,lng:-46.9980}]; f.boundary={pts,area:polyAreaM2(pts)/10000,perim:perimeter(pts),alt:{min:921,max:984,mean:952},acc:null,date:'2026-10-01',example:true,detours:0,straightened:0,kept:0}; f._bSeeded=true; save(); } }
+function dmMigrate(){ const f=S.farms.find(x=>x.example); if(f&&!f.boundary&&!f._bSeeded){ const pts=[{lat:-20.31295,lng:-41.86014},{lat:-20.31295,lng:-41.85287},{lat:-20.31665,lng:-41.85267},{lat:-20.31745,lng:-41.85186},{lat:-20.32265,lng:-41.85186},{lat:-20.32705,lng:-41.85358},{lat:-20.32705,lng:-41.86014}]; f.boundary={pts,area:polyAreaM2(pts)/10000,perim:perimeter(pts),alt:{min:921,max:984,mean:952},acc:null,date:'2026-10-01',example:true,detours:0,straightened:0,kept:0}; f._bSeeded=true; save(); } }
 
 /* ============================ dados da propriedade (após a demarcação) ============================ */
 const wtime=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('tempo esgotado')),ms))]);
