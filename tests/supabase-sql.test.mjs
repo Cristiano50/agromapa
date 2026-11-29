@@ -70,3 +70,35 @@ run('cursor pagination keeps batches bounded without losing records',async()=>{
   const first=await as(A,()=>rpc('sync.pull',{farm_id:F,since:before.cursor}));assert.equal(first.changes.length,200);assert.equal(first.more,true);
   const last=await as(A,()=>rpc('sync.pull',{farm_id:F,since:first.cursor}));assert.equal(last.changes.length,1);assert.equal(last.more,false);
 });
+
+run('administrators manage members and data; managers and viewers cannot; the owner cannot be changed',async()=>{
+  const C='10000000-0000-4000-8000-000000000003',D='10000000-0000-4000-8000-000000000004',H='20000000-0000-4000-8000-000000000009',X='30000000-0000-4000-8000-000000000009';
+  await db.query('insert into auth.users values($1,$2),($3,$4)',[C,'c@example.test',D,'d@example.test']);
+  await as(A,()=>rpc('farms.create',{id:H,name:'Shared',data:{id:H,name:'Shared'}}));
+  const adminInvite=await as(A,()=>rpc('invites.create',{farm_id:H,role:'admin'}));
+  assert.equal((await as(C,()=>rpc('invites.accept',{token:adminInvite.token}))).role,'admin');
+  // administrator: all data including finance and the property record
+  const pushed=await as(C,()=>rpc('sync.push',{farm_id:H,changes:[{table:'finance',id:X,data:{amount:10},base_version:null,deleted:false}]}));assert.equal(pushed.results[0].status,'ok');
+  assert.equal((await as(C,()=>rpc('sync.pull',{farm_id:H}))).changes.length,1);
+  // administrator invites another member and sets what that member may change
+  const viewerInvite=await as(C,()=>rpc('invites.create',{farm_id:H,role:'viewer'}));
+  assert.equal((await as(D,()=>rpc('invites.accept',{token:viewerInvite.token}))).role,'viewer');
+  assert.equal((await as(D,()=>rpc('sync.push',{farm_id:H,changes:[{table:'tasks',id:R,data:{title:'x'},base_version:null,deleted:false}]}))).results[0].status,'denied');
+  await as(C,()=>rpc('members.role',{farm_id:H,user_id:D,role:'manager'}));
+  assert.equal((await as(D,()=>rpc('sync.push',{farm_id:H,changes:[{table:'tasks',id:R,data:{title:'x'},base_version:null,deleted:false}]}))).results[0].status,'ok');
+  // a manager is not an administrator
+  await assert.rejects(as(D,()=>rpc('members.role',{farm_id:H,user_id:C,role:'viewer'})),e=>e.code==='42501');
+  await assert.rejects(as(D,()=>rpc('members.remove',{farm_id:H,user_id:C})),e=>e.code==='42501');
+  await assert.rejects(as(D,()=>rpc('invites.create',{farm_id:H,role:'admin'})),e=>e.code==='42501');
+  await assert.rejects(as(D,()=>rpc('invites.create',{farm_id:H,role:'manager'})),e=>e.code==='42501');
+  // nobody changes or removes the owner; an administrator can add a second administrator and remove members
+  await assert.rejects(as(C,()=>rpc('members.role',{farm_id:H,user_id:A,role:'viewer'})),e=>e.code==='22023');
+  await assert.rejects(as(C,()=>rpc('members.remove',{farm_id:H,user_id:A})),e=>e.code==='22023');
+  await as(C,()=>rpc('members.role',{farm_id:H,user_id:D,role:'admin'}));
+  const members=(await as(A,()=>rpc('sync.pull',{farm_id:H}))).members.map(m=>m.role).sort();assert.deepEqual(members,['admin','admin','owner']);
+  await as(C,()=>rpc('members.remove',{farm_id:H,user_id:D}));
+  await assert.rejects(as(D,()=>rpc('sync.pull',{farm_id:H})),e=>e.code==='42501');
+  // an invitation created by an administrator who was later demoted no longer grants administrator access
+  const stale=await as(C,()=>rpc('invites.create',{farm_id:H,role:'admin'}));await as(A,()=>rpc('members.role',{farm_id:H,user_id:C,role:'manager'}));
+  await assert.rejects(as(D,()=>rpc('invites.accept',{token:stale.token})),e=>e.code==='22023');
+});

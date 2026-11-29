@@ -62,3 +62,7 @@ Validação completa local: node --test tests/*.test.cjs tests/*.test.mjs. Teste
 - Sanidade: "Vacina aftosa" saiu da lista (vacinação encerrada no Brasil em 2024). Campos numéricos abrem teclado numérico.
 
 Verificado nos testes do repositório e em navegador sem interface com tela de celular; não verificado em aparelho físico nem com servidor real.
+
+## Compartilhamento e administradores
+
+Uma propriedade enviada à nuvem pode ser compartilhada por convite (link de uso único, 7 dias). Papéis: **dono** (quem cadastrou; não pode ser alterado nem removido), **administrador** (todos os dados e as permissões dos membros: convidar em qualquer papel, mudar o papel, remover), **gerente** (todos os dados, inclusive financeiro; convida técnico e leitor), **técnico** (dados de campo, sem financeiro) e **leitor** (só consulta). As regras valem no servidor (`supabase/migrations`), não só na tela; convite criado por quem perdeu o papel deixa de valer. Depende do servidor implantado conforme `supabase/DEPLOY.md`. O papel de administrador está na migração inicial: se ela já tiver sido aplicada num projeto antes desta alteração, é preciso reaplicar num projeto novo ou escrever uma migração de ajuste.
