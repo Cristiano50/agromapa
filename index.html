@@ -376,6 +376,7 @@ svg.leaflet-zoom-animated{will-change:transform}
         <div class="btnrow"><a class="btn small" id="btnShare" href="https://wa.me/" target="_blank" rel="noopener">Compartilhar resumo do dia (WhatsApp)</a></div>
         <div class="stats" id="dashStats"></div>
         <div class="card" id="dashAlerts"></div>
+        <div class="card" id="dashBackup" hidden></div>
         <div class="card"><div class="eyebrow">Tarefas próximas</div><div class="list" id="dashTasks" style="margin-top:8px"></div></div>
         <div class="card" id="dashFarmProfile"></div>
         <div class="card inst" id="instCard" hidden></div>
@@ -469,7 +470,7 @@ svg.leaflet-zoom-animated{will-change:transform}
             <div class="eyebrow">Monitoramento integrado de pragas e doenças</div>
             <p class="note">Gere pontos de amostragem no talhão, caminhe até cada um e lance a contagem. O app compara com o nível de controle da cultura.</p>
             <form class="f" id="formMipGrid">
-              <div class="row3"><label class="fl">Talhão<select id="mArea"></select></label><label class="fl">Pontos<input id="mN" type="number" value="6" min="3" max="40"></label><label class="fl">&nbsp;<button class="btn" type="submit">Gerar pontos</button></label></div>
+              <div class="row3"><label class="fl">Talhão<select id="mArea"></select></label><label class="fl">Pontos<input id="mN" type="number" inputmode="decimal" value="6" min="3" max="40"></label><label class="fl">&nbsp;<button class="btn" type="submit">Gerar pontos</button></label></div>
             </form>
           </div>
           <details class="card" open><summary>Lançar contagem</summary>
@@ -604,7 +605,7 @@ svg.leaflet-zoom-animated{will-change:transform}
           <details class="card"><summary>Novo lote</summary>
             <form class="f" id="formLot">
               <div class="row"><label class="fl">Nome do lote<input id="lName" required placeholder="Ex.: Novilhas 2024"></label><label class="fl">Categoria<select id="lCat"><option>Bezerros(as)</option><option>Garrotes / novilhas</option><option>Bois de engorda</option><option>Vacas de cria</option><option>Vacas em lactação</option><option>Touros</option><option>Ovinos / caprinos</option></select></label></div>
-              <div class="row3"><label class="fl">Cabeças<input id="lHead" type="number" min="1" required></label><label class="fl">Peso médio (kg)<input id="lWeight" type="number" step="1" required></label><label class="fl">Piquete atual<select id="lArea"></select></label></div>
+              <div class="row3"><label class="fl">Cabeças<input id="lHead" type="number" inputmode="decimal" min="1" required></label><label class="fl">Peso médio (kg)<input id="lWeight" type="number" inputmode="numeric" step="1" required></label><label class="fl">Piquete atual<select id="lArea"></select></label></div>
               <div class="btnrow"><button class="btn primary" type="submit">Criar lote</button></div>
             </form>
           </details>
@@ -613,15 +614,15 @@ svg.leaflet-zoom-animated{will-change:transform}
         <div class="sub-tab" id="sub-piquetes"><div class="list" id="paddockList"></div><p class="note">Piquetes são os talhões com uso "Pecuária". Descanso de referência: 25–35 dias (braquiárias), 20–30 (panicuns) na estação chuvosa.</p></div>
         <div class="sub-tab" id="sub-pesagens">
           <details class="card" open><summary>Registrar pesagem</summary>
-            <form class="f" id="formWeigh"><div class="row3"><label class="fl">Lote<select id="wLot"></select></label><label class="fl">Data<input id="wDate" type="date"></label><label class="fl">Peso médio (kg)<input id="wKg" type="number" step="0.5" required></label></div><div class="btnrow"><button class="btn primary small" type="submit">Salvar</button></div></form>
+            <form class="f" id="formWeigh"><div class="row3"><label class="fl">Lote<select id="wLot"></select></label><label class="fl">Data<input id="wDate" type="date"></label><label class="fl">Peso médio (kg)<input id="wKg" type="number" inputmode="decimal" step="0.5" required></label></div><div class="btnrow"><button class="btn primary small" type="submit">Salvar</button></div></form>
           </details>
           <div class="card"><div class="chart-title"><span>Evolução de peso (kg) por lote</span></div><canvas class="chart" id="chWeight"></canvas></div>
           <div class="list" id="weighList"></div>
         </div>
         <div class="sub-tab" id="sub-sanidade">
           <details class="card" open><summary>Registrar manejo sanitário</summary>
-            <form class="f" id="formHealth"><div class="row"><label class="fl">Lote<select id="hLot"></select></label><label class="fl">Manejo<select id="hType"><option>Vacina aftosa</option><option>Vacina brucelose</option><option>Vacina clostridioses</option><option>Vacina raiva</option><option>Vermifugação</option><option>Carrapaticida</option><option>Mosca-dos-chifres</option><option>Vitaminas / minerais</option><option>Tratamento (doença)</option><option>Outro</option></select></label></div>
-            <div class="row3"><label class="fl">Data<input id="hDate" type="date"></label><label class="fl">Produto / dose<input id="hProd"></label><label class="fl">Repetir em (dias)<input id="hNext" type="number" placeholder="ex.: 180"></label></div>
+            <form class="f" id="formHealth"><div class="row"><label class="fl">Lote<select id="hLot"></select></label><label class="fl">Manejo<select id="hType"><option>Vacina brucelose</option><option>Vacina clostridioses</option><option>Vacina raiva</option><option>Vermifugação</option><option>Carrapaticida</option><option>Mosca-dos-chifres</option><option>Vitaminas / minerais</option><option>Tratamento (doença)</option><option>Outro</option></select></label></div>
+            <div class="row3"><label class="fl">Data<input id="hDate" type="date"></label><label class="fl">Produto / dose<input id="hProd"></label><label class="fl">Repetir em (dias)<input id="hNext" type="number" inputmode="decimal" placeholder="ex.: 180"></label></div>
             <label class="fl">Observação (animais tratados, sintomas)<input id="hObs"></label>
             <div class="btnrow"><button class="btn primary small" type="submit">Salvar</button></div></form>
           </details>
@@ -636,7 +637,7 @@ svg.leaflet-zoom-animated{will-change:transform}
           <form class="f" id="formStock">
             <div class="row"><label class="fl">Item<input id="kName" required list="stockNames" placeholder="Ex.: Ureia 45%"></label><label class="fl">Categoria<select id="kCat"><option>Fertilizante</option><option>Corretivo</option><option>Semente / muda</option><option>Herbicida</option><option>Fungicida</option><option>Inseticida</option><option>Adjuvante</option><option>Combustível</option><option>Medicamento / vacina</option><option>Sal mineral / ração</option><option>Outro</option></select></label></div>
             <div class="row" id="kSafety" hidden><label class="fl">Carência (dias)<input id="kCar" type="number" step="1" min="0" inputmode="numeric" placeholder="do rótulo"></label><label class="fl">Reentrada (horas)<input id="kReent" type="number" step="1" min="0" inputmode="numeric" placeholder="do rótulo"></label></div>
-            <div class="row4"><label class="fl">Unidade<select id="kUnit"><option>kg</option><option>t</option><option>L</option><option>sc</option><option>un</option><option>dose</option></select></label><label class="fl">Quantidade<input id="kQty" type="number" step="0.01" required></label><label class="fl">Preço unit. (R$)<input id="kPrice" type="number" step="0.01"></label><label class="fl">Mínimo<input id="kMin" type="number" step="0.01"></label></div>
+            <div class="row4"><label class="fl">Unidade<select id="kUnit"><option>kg</option><option>t</option><option>L</option><option>sc</option><option>un</option><option>dose</option></select></label><label class="fl">Quantidade<input id="kQty" type="number" inputmode="decimal" step="0.01" required></label><label class="fl">Preço unit. (R$)<input id="kPrice" type="number" inputmode="decimal" step="0.01"></label><label class="fl">Mínimo<input id="kMin" type="number" inputmode="decimal" step="0.01"></label></div>
             <datalist id="stockNames"></datalist>
             <div class="btnrow"><button class="btn primary" type="submit">Dar entrada</button></div>
           </form>
@@ -653,7 +654,7 @@ svg.leaflet-zoom-animated{will-change:transform}
         <p class="note" id="finNote"></p>
         <details class="card"><summary>Lançamento manual</summary>
           <form class="f" id="formFin">
-            <div class="row3"><label class="fl">Tipo<select id="fType"><option value="despesa">Despesa</option><option value="receita">Receita</option></select></label><label class="fl">Data<input id="fDate" type="date"></label><label class="fl">Valor (R$)<input id="fAmt" type="number" step="0.01" required></label></div>
+            <div class="row3"><label class="fl">Tipo<select id="fType"><option value="despesa">Despesa</option><option value="receita">Receita</option></select></label><label class="fl">Data<input id="fDate" type="date"></label><label class="fl">Valor (R$)<input id="fAmt" type="number" inputmode="decimal" step="0.01" required></label></div>
             <div class="row"><label class="fl">Categoria<select id="fCat"><option>Insumos</option><option>Mão de obra</option><option>Máquinas / combustível</option><option>Arrendamento</option><option>Serviços / assistência</option><option>Energia / irrigação</option><option>Animais (compra)</option><option>Venda de produção</option><option>Venda de animais</option><option>Outro</option></select></label><label class="fl">Talhão (opcional)<select id="fArea"></select></label></div>
             <div class="row" id="fSaleRow" hidden><label class="fl">Produto vendido<select id="fCrop"></select></label><label class="fl">Quantidade (sacas)<input id="fQty" type="number" step="0.01" inputmode="decimal" placeholder="para o estoque"></label></div>
             <label class="fl">Descrição<input id="fDesc"></label>
@@ -693,7 +694,7 @@ svg.leaflet-zoom-animated{will-change:transform}
           </form>
         </details>
         <details class="card"><summary>Exportar e importar</summary>
-          <p class="note">Backup completo em JSON; talhões em GeoJSON (abre no QGIS, Google Earth e na maioria dos sistemas de agricultura de precisão); amostras e operações em CSV (abre direto no Excel); geolocalização dos talhões para o EUDR, pedida por compradores europeus de café.</p>
+          <p class="note">Backup completo em JSON, com os registros e as fotos guardadas neste aparelho (o nome do arquivo leva a propriedade e a data); talhões em GeoJSON (abre no QGIS, Google Earth e na maioria dos sistemas de agricultura de precisão); amostras e operações em CSV (abre direto no Excel); geolocalização dos talhões para o EUDR, pedida por compradores europeus de café.</p>
           <div class="btnrow"><button class="btn" data-exp="json">Backup JSON</button><button class="btn" data-exp="geojson">Divisa + talhões GeoJSON</button><button class="btn" data-exp="kml">Divisa + talhões KML</button><button class="btn" data-exp="csv-samples">Amostras CSV</button><button class="btn" data-exp="csv-ops">Operações CSV</button><button class="btn" data-exp="eudr">Geolocalização EUDR</button></div>
           <p class="note" id="expNote"></p>
           <textarea id="expOut" hidden style="width:100%;height:120px;font:12px monospace"></textarea>
@@ -740,7 +741,11 @@ const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>
 const brlK = n => (n==null||isNaN(n)) ? '—' : Math.abs(n)>=10000 ? Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL',notation:'compact',maximumFractionDigits:1}) : brl(n);
 const fmtLL = v => isFinite(+v)&&v!==null&&v!=='' ? (+v).toFixed(5) : '—';
 const perHa = (v,ha) => (+ha>0 && v!=null && !isNaN(v)) ? v/ha : null;
-let toastT; function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),3400); }
+let toastT; function toast(msg){ const t=$('#toast'); t.textContent=msg; t.style.pointerEvents=''; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),3400); }
+/* aviso com um botão (ex.: Desfazer); fica 8 s na tela */
+function toastAction(msg,label,fn,ms=8000){ const t=$('#toast'); t.textContent=msg+' '; const b=document.createElement('button'); b.type='button'; b.className='btn small'; b.textContent=label; b.style.cssText='margin-left:8px;min-height:44px;min-width:44px;background:var(--bg);color:var(--fg);border-color:var(--bg);font-weight:600';
+  b.onclick=()=>{ clearTimeout(toastT); t.classList.remove('show'); t.style.pointerEvents=''; fn(); }; t.append(b); t.style.pointerEvents='auto'; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>{ t.classList.remove('show'); t.style.pointerEvents=''; },ms); }
+
 const BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 function confirmBtn(btn,label,fn){ if(btn.dataset.c){ fn(); return; } btn.dataset.c='1'; const old=btn.textContent; btn.textContent=label||'Confirmar?'; setTimeout(()=>{ delete btn.dataset.c; btn.textContent=old; },3000); }
 function opt(list,sel,none){ return (none!=null?`<option value="">${none}</option>`:'')+list.map(x=>`<option value="${esc(x.id)}" ${x.id===sel?'selected':''}>${esc(x.name)}</option>`).join(''); }
@@ -904,7 +909,7 @@ function seed(){
   const lot1=uid(), lot2=uid();
   S.lots=[ {id:lot1,farmId:fid,name:'Novilhas 2024',cat:'Garrotes / novilhas',head:42,weight:318,areaId:a2,since:'2026-10-08',example:true},{id:lot2,farmId:fid,name:'Vacas de cria',cat:'Vacas de cria',head:28,weight:430,areaId:null,since:'2026-09-30',example:true} ];
   S.weighs=[ {id:uid(),lotId:lot1,date:'2026-07-10',kg:262},{id:uid(),lotId:lot1,date:'2026-08-20',kg:288},{id:uid(),lotId:lot1,date:'2026-10-05',kg:318},{id:uid(),lotId:lot2,date:'2026-08-20',kg:425},{id:uid(),lotId:lot2,date:'2026-10-05',kg:430} ].map(w=>({...w,example:true}));
-  S.health=[ {id:uid(),lotId:lot1,type:'Vacina aftosa',date:'2026-05-10',prod:'2 mL SC',next:180,obs:'',example:true},{id:uid(),lotId:lot1,type:'Vermifugação',date:'2026-09-15',prod:'Ivermectina 1 %',next:90,obs:'',example:true} ];
+  S.health=[ {id:uid(),lotId:lot1,type:'Vacina raiva',date:'2026-05-10',prod:'2 mL SC',next:180,obs:'',example:true},{id:uid(),lotId:lot1,type:'Vermifugação',date:'2026-09-15',prod:'Ivermectina 1 %',next:90,obs:'',example:true} ];
   S.rotations=[{id:uid(),lotId:lot1,areaId:a2,date:'2026-10-08',example:true}];
   S.tasks=[ {id:uid(),farmId:fid,title:'Coletar amostras de folha – Gleba 1 (ferrugem)',due:'2026-10-24',ref:a1,who:'Técnico',done:false,example:true},{id:uid(),farmId:fid,title:'Monitorar cigarrinha – Pasto da Sede',due:'2026-10-22',ref:a2,who:'Equipe de campo',done:false,example:true},{id:uid(),farmId:fid,title:'Revisar pulverizador antes da safra',due:'2026-10-15',ref:'',who:'Gerente',done:true,example:true} ];
   S.fin=[ {id:uid(),farmId:fid,type:'despesa',date:'2026-10-01',cat:'Mão de obra',areaId:'',amount:9800,desc:'Folha de setembro',example:true},{id:uid(),farmId:fid,type:'receita',date:'2026-09-12',cat:'Venda de produção',areaId:a1,amount:68400,desc:'57 sc café beneficiado',qty:57,crop:'Café',example:true} ];
@@ -1006,7 +1011,17 @@ const farmById=id=>S.farms.find(f=>f.id===id);
 const isCloud=fid=>!!farmById(fid)?.cloud;
 function dataUrlToBlob(u){ const [h,b]=u.split(','); const mime=(h.match(/data:([^;]+)/)||[])[1]||'image/jpeg'; const bin=atob(b); const a=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return new Blob([a],{type:mime}); }
 
-function save(){ if(WIPING) return; clearTimeout(persistT); persistT=setTimeout(()=>{ persistT=null; persist().catch(()=>{}); },120); }
+function save(){ if(WIPING) return; try{ seasonGuard(); }catch(_){} /* a conferência do ano agrícola nunca impede a gravação */ clearTimeout(persistT); persistT=setTimeout(()=>{ persistT=null; persist().catch(()=>{}); },120); }
+/* exclusões retidas: enquanto o "Desfazer" está na tela, a exclusão não é gravada nem enviada à nuvem */
+const HELD=new Set();
+/* Sem mês definido, o ano agrícola começa em outubro com café e em julho sem. Criar ou excluir o talhão de café mudava esse mês
+   e reagrupava custos e receitas já lançados em outras safras: com histórico, o mês em uso é fixado na propriedade. */
+const SEASON_SEEN=new Map();
+function seasonGuard(){ for(const f of S.farms){ if(+f.seasonStart>=1&&+f.seasonStart<=12){ SEASON_SEEN.delete(f.id); continue; } const now=seasonStart(f), was=SEASON_SEEN.get(f.id);
+    const canEdit=!f.cloud||!f._role||f._role==='owner'||f._role==='manager';
+    if(was&&was!==now&&canEdit&&(S.ops.some(o=>farmOfRec('ops',o)===f.id)||S.fin.some(x=>farmOfRec('fin',x)===f.id))){ f.seasonStart=was; f.season=seasonOf(today(),f); SEASON_SEEN.delete(f.id);
+      const msg=`Ano agrícola de ${f.name} mantido com início em ${MESES_L[was-1]}, para não reagrupar o histórico. Para mudar: Ajustes → Propriedades.`; setTimeout(()=>toast(msg),3600); }
+    else SEASON_SEEN.set(f.id,now); } }
 /* ao trocar de app, bloquear a tela ou fechar a aba, grava o que estiver pendente na hora */
 function flushSave(){ if(WIPING||persistT==null) return; clearTimeout(persistT); persistT=null; persist().catch(()=>{}); }
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') flushSave(); }); window.addEventListener('pagehide',flushSave);
@@ -1031,7 +1046,7 @@ async function persistCommit(force){ if(WIPING) return;
   for(const k of Object.keys(SKEYS)){ (S[k]||[]).forEach((r,o)=>{ if(!r.id) r.id=uid(); if(SKEY_ALIAS[k]&&r.kind!==SKEY_ALIAS[k].kind) r.kind=SKEY_ALIAS[k].kind; if(k!=='farms'&&!r.farmId) r.farmId=farmOfRec(k,r);
       const key=k+':'+r.id; seen.add(key); const data=recData(k,r); const j=JSON.stringify(data);
       if(force||SNAP.get(key)!==j){ nextSnap.set(key,j); pairs.push([key,{k,id:r.id,rec:structuredClone(r),o}]); const f=farmOfRec(k,r); if(isCloud(f)) ob.push([key,{k,table:SKEYS[k],id:r.id,farm:f,data:JSON.parse(j),deleted:false,seq:++SYNCSEQ}]); } }); }
-  for(const key of [...SNAP.keys()]) if(!seen.has(key)){ const i=key.indexOf(':'); const k=key.slice(0,i), id=key.slice(i+1); const last=JSON.parse(SNAP.get(key)); nextSnap.delete(key); pairs.push([key,undefined]);
+  for(const key of [...SNAP.keys()]) if(!seen.has(key)){ if(HELD.has(key)) continue; const i=key.indexOf(':'); const k=key.slice(0,i), id=key.slice(i+1); const last=JSON.parse(SNAP.get(key)); nextSnap.delete(key); pairs.push([key,undefined]);
     const f=k==='farms'?id:(last.farmId||S.farmId); if(isCloud(f)||(k==='farms'&&last.cloud)) ob.push([key,{k,table:SKEYS[k],id,farm:f,data:last,deleted:true,seq:++SYNCSEQ}]); }
   await DB.batch({records:pairs,outbox:ob,kv:[['local',structuredClone({settings:S.settings,alerts:S.alerts,forecast:S.forecast,dmSession:S.dmSession,farmId:S.farmId,schema:S.schema||4})]]});
   SNAP.clear(); for(const [key,value] of nextSnap) SNAP.set(key,value); DB_LAST_ERR=null; persist._warned=false; showSaveFailure(null);
@@ -1041,7 +1056,9 @@ async function persistAll(){ await persist(true); }
 async function load(){
   try{ await navigator.storage?.persist?.(); }catch(e){}
   const recs=await DB.entries('records')||[];
-  if(!recs.length){ const old=await DB.get('kv','state2'); if(old&&old.farms&&old.farms.length) await migrateFromV3(old); else { seed(); S.schema=4; } await persistAll(); return; }
+  if(!recs.length){ const old=await DB.get('kv','state2'); if(old&&old.farms&&old.farms.length) await migrateFromV3(old); else { let semEx=false; try{ semEx=sessionStorage.getItem('agromapa-sem-exemplo')==='1'; sessionStorage.removeItem('agromapa-sem-exemplo'); }catch(_){}
+      /* depois de "Apagar dados deste espaço" o app volta vazio, sem repor a fazenda de exemplo */
+      if(semEx){ const fid=uid(); S.farms=[{id:fid,name:'Minha propriedade',city:'',car:'',season:''}]; S.farmId=fid; } else seed(); S.schema=4; } await persistAll(); return; }
   for(const k of Object.keys(SKEYS)) S[k]=[];
   recs.sort((a,b)=>(a[1]?.o??0)-(b[1]?.o??0)).forEach(([key,v])=>{ if(v&&S[v.k]){ S[v.k].push(v.rec); SNAP.set(key,JSON.stringify(recData(v.k,v.rec))); } });
   const loc=await DB.get('kv','local')||{}; S.settings=Object.assign({base:'sat',tab:'painel',layers:{}},loc.settings||{}); S.alerts=loc.alerts||{items:[],at:null}; S.forecast=loc.forecast||{}; S.dmSession=loc.dmSession||null; S.farmId=loc.farmId; S.schema=loc.schema||4;
@@ -1097,7 +1114,7 @@ async function checkAccountChange(){
     const finish=async()=>{ try{ await SYNC.idle(); await persistNow(); location.reload(); }catch(e){ barrier.textContent='A conta mudou, mas há alterações da conta anterior que ainda precisam ser salvas. Libere espaço e tente novamente.'; const button=document.createElement('button'); button.className='btn'; button.textContent='Tentar salvar e continuar'; button.onclick=finish; barrier.append(button); } }; await finish();
   }
 }
-async function reloadAccountData(){ await persistNow(); SNAP.clear(); for(const url of PHOTO_URLS.values()) URL.revokeObjectURL(url); PHOTO_URLS.clear(); await load(); FV++; fillSelects(); refreshAll(); fitFarm(); }
+async function reloadAccountData(){ await persistNow(); SNAP.clear(); for(const url of PHOTO_URLS.values()) URL.revokeObjectURL(url); PHOTO_URLS.clear(); await load(); SEASON_SEEN.clear(); seasonGuard(); FV++; fillSelects(); refreshAll(); fitFarm(); }
 async function acknowledgeSync(key,e,r,fid){
   await DB.atomic(['outbox','meta','conflicts'],async op=>{
     const cur=await op('outbox','get',key), still=cur&&cur.seq===e.seq;
@@ -1414,7 +1431,9 @@ function dmPersist(){ S.dmSession=DM.state==='walk'||DM.state==='review'?JSON.pa
 function dmStatus(t){ const el=$('#dmStatus'); if(el) el.textContent=t; }
 function dmOpen(target){ if(DM.state==='walk'||DM.state==='review'){ showTab('mapa'); return; } DM=newDM(); DM.target=target; DM.state='prep'; dmLast=null; showTab('mapa'); startGps(); dmRender(); }
 function dmClose(){ clearInterval(dmTickT); clearInterval(dmSimT); dmWakeOff(); DM=newDM(); dmLast=null; S.dmSession=null; save(); if(dmLayer) dmLayer.clearLayers(); dmRender(); }
-async function dmWakeOn(){ try{ dmWake=await navigator.wakeLock?.request('screen'); }catch(e){ dmWake=null; } }
+async function dmWakeOn(){ if(dmWake&&!dmWake.released) return; try{ dmWake=await navigator.wakeLock?.request('screen'); }catch(e){ dmWake=null; } }
+/* o sistema solta a trava de tela quando o app sai da frente (ligação, WhatsApp): pede de novo ao voltar */
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&DM.state==='walk') dmWakeOn(); });
 function dmWakeOff(){ try{ dmWake?.release(); }catch(e){} dmWake=null; }
 function dmRender(){ const cta=$('#dmCta'), pn=$('#dmPanel'); const f=farm();
   if(DM.state==='idle'){ pn.hidden=true; cta.hidden=false; const b=f?.boundary; const ses=S.dmSession;
@@ -1444,7 +1463,7 @@ function dmRender(){ const cta=$('#dmCta'), pn=$('#dmPanel'); const f=farm();
     <div class="eyebrow" style="margin-top:12px">Trechos para confirmar</div><div class="list" id="dmQs" style="margin-top:6px"></div>`;
     $('#dmCorner').onclick=()=>{ if(!DM.raw.length) return; const i=DM.raw.length-1; if(!DM.corners.includes(i)) DM.corners.push(i); navigator.vibrate?.(60); dmRefresh(true); toast('Canto marcado'); };
     $('#dmDetour').onclick=()=>{ if(!DM.raw.length){ toast('Aguarde o primeiro ponto.'); return; } const open=DM.detours.find(d=>d.e==null); if(open){ open.e=DM.raw.length-1; if(open.e-open.s<1) DM.detours=DM.detours.filter(d=>d!==open); toast('De volta à divisa: o desvio virou linha reta.'); } else { DM.detours.push({s:DM.raw.length-1,e:null}); toast('Desvio iniciado. Toque de novo ao voltar à divisa.'); } dmRender(); dmRefresh(true); dmPersist(); };
-    $('#dmPause').onclick=()=>{ DM.paused=!DM.paused; dmRender(); dmRefresh(false); dmPersist(); };
+    $('#dmPause').onclick=()=>{ DM.paused=!DM.paused; if(!DM.paused) dmWakeOn(); dmRender(); dmRefresh(false); dmPersist(); };
     $('#dmUndo').onclick=()=>{ let d=0; while(DM.raw.length>1&&d<30){ const a=DM.raw.pop(); d+=hav(a,DM.raw[DM.raw.length-1]); } const n=DM.raw.length; DM.corners=DM.corners.filter(i=>i<n); DM.detours=DM.detours.filter(x=>x.s<n-1).map(x=>(x.e!=null&&x.e>=n)?{s:x.s,e:null}:x); dmRefresh(true); dmPersist(); };
     $('#dmFinish').onclick=dmFinish; $('#dmCancel').onclick=e=>confirmBtn(e.target,'Descartar tudo?',dmClose);
     dmBanner(); dmStats(); dmQuestions(); return; }
@@ -1627,7 +1646,9 @@ function renderAreas(){
     card.querySelector('[data-act=edit]').onclick=()=>editArea(a,card.querySelector('.editbox'));
     card.querySelector('[data-act=region]').onclick=e=>fetchRegion(a,e.target);
     card.querySelector('[data-act=ops]').onclick=()=>{ showTab('campo'); $('#oArea').value=a.id; };
-    const del=card.querySelector('[data-act=del]'); del.onclick=()=>{ const n=['ops','samples','mip','photos'].reduce((s,k)=>s+S[k].filter(x=>x.areaId===a.id).length,0); confirmBtn(del,n?`Excluir? ${n} registro(s) ficam ocultos`:'Confirmar exclusão',()=>{ S.areas=S.areas.filter(x=>x.id!==a.id); save(); refreshAll(); }); }; });
+    const del=card.querySelector('[data-act=del]'); del.onclick=()=>{ const n=['ops','samples','mip','photos'].reduce((s,k)=>s+S[k].filter(x=>x.areaId===a.id).length,0); confirmBtn(del,n?`Excluir? ${n} registro(s) ficam ocultos`:'Confirmar exclusão',()=>{ const idx=S.areas.indexOf(a), key='areas:'+a.id; S.areas=S.areas.filter(x=>x.id!==a.id); HELD.add(key); save(); refreshAll();
+      const tm=setTimeout(()=>{ if(HELD.delete(key)) save(); },8000);
+      toastAction(`“${a.name}” excluído.`,'Desfazer',()=>{ clearTimeout(tm); if(!HELD.delete(key)) return; if(!S.areas.some(x=>x.id===a.id)) S.areas.splice(Math.min(Math.max(idx,0),S.areas.length),0,a); save(); refreshAll(); toast('Talhão restaurado.'); }); }); }; });
 }
 function areaPlantingHTML(a,ha,st){ const s=a.season||{}; const k=kb(a.crop); const dens=plantDensity(s); const age=cropAge(a); const rows=[];
   if(s.variety||s.plantYear||s.plantDate) rows.push(`<dt>Plantio</dt><dd>${esc(s.variety||'')}${k.perennial&&s.plantYear?` · ${esc(s.plantYear)} (${age} ano${age===1?'':'s'})`:''}${!k.perennial&&s.plantDate?` · ${dateBR(s.plantDate)}`:''}</dd>`);
@@ -1647,17 +1668,17 @@ function editArea(a,box){ if(!box.hidden){ box.hidden=true; return; } box.hidden
   <div class="row"><label class="fl">Calagem: V₂ alvo (%)<input name="limeV2" type="number" step="1" min="30" max="90" inputmode="numeric" value="${esc(a.lime?.v2??'')}" placeholder="padrão ${kb(a.crop).v2}"></label><label class="fl">PRNT do calcário (%)<input name="limePrnt" type="number" step="1" min="40" max="150" inputmode="numeric" value="${esc(a.lime?.prnt??'')}" placeholder="80"></label></div>
   ${a.crop==='Café'?'<p class="note">Café: V₂ de 60 % é o mais usado (5ª Aproximação, MG); há recomendações regionais de 65–70 %. Use o valor do seu agrônomo.</p>':''}
   <div class="eyebrow">Plantio</div>
-  <div class="row3"><label class="fl">Cultivar / variedade<input name="variety" value="${esc(s.variety)}"></label><label class="fl">Ano de plantio<input name="plantYear" type="number" min="1950" max="2100" value="${esc(s.plantYear??'')}" placeholder="2019"></label><label class="fl">Data de plantio (anuais)<input name="plantDate" type="date" value="${esc(s.plantDate||'')}"></label></div>
+  <div class="row3"><label class="fl">Cultivar / variedade<input name="variety" value="${esc(s.variety)}"></label><label class="fl">Ano de plantio<input name="plantYear" type="number" inputmode="decimal" min="1950" max="2100" value="${esc(s.plantYear??'')}" placeholder="2019"></label><label class="fl">Data de plantio (anuais)<input name="plantDate" type="date" value="${esc(s.plantDate||'')}"></label></div>
   <div class="row3"><label class="fl">Entre linhas (m)<input name="rowSp" type="number" step="0.01" inputmode="decimal" value="${esc(s.rowSp??'')}" placeholder="3,5"></label><label class="fl">Entre plantas (m)<input name="plantSp" type="number" step="0.001" inputmode="decimal" value="${esc(s.plantSp??'')}" placeholder="0,7"></label><label class="fl">Pés (quantidade)<input name="plants" type="number" step="1" inputmode="numeric" value="${esc(s.plants??'')}" placeholder="contagem real"></label></div>
   <p class="note num" data-dens></p>
   <div class="eyebrow">Produtividade por safra (sc/ha)</div><div data-hv class="inputs-list"></div><button type="button" class="btn small" data-addhv>+ safra</button>
-  <div class="row"><label class="fl">Meta desta safra<input name="expYield" value="${esc(s.expYield)}" placeholder="35 sc/ha"></label><label class="fl">Preço de venda (R$/saca)<input name="price" type="number" step="0.01" value="${esc(s.price??'')}"></label></div>
+  <div class="row"><label class="fl">Meta desta safra<input name="expYield" value="${esc(s.expYield)}" placeholder="35 sc/ha"></label><label class="fl">Preço de venda (R$/saca)<input name="price" type="number" inputmode="decimal" step="0.01" value="${esc(s.price??'')}"></label></div>
   <label class="fl">Observações<textarea name="obs">${esc(a.obs)}</textarea></label>
   <div class="btnrow"><button class="btn primary" type="submit">Salvar</button></div></form>`;
   const f=box.querySelector('form'); fillUseSelects(f.use,f.crop,a.use,a.crop); let hv=(a.harvests||[]).map(h=>({...h}));
   const num=v=>v===''?null:+String(v).replace(',','.');
   const dens=()=>{ const d=plantDensity({rowSp:num(f.rowSp.value),plantSp:num(f.plantSp.value)}); const ha=areaHa(a); const pl=num(f.plants.value); f.querySelector('[data-dens]').textContent=d?`Densidade: ${fmt(d,0)} plantas/ha · teórico no talhão (${fmt(ha,2)} ha): ${fmt(d*ha,0)} pés${pl?` · informado: ${fmt(pl,0)} (${fmt(pl/ha,0)}/ha)`:''}`:'Informe o espaçamento para calcular a densidade.'; };
-  const drawHv=()=>{ const el=f.querySelector('[data-hv]'); el.innerHTML=hv.map((h,i)=>`<div class="ln" style="grid-template-columns:1fr 1fr auto"><input value="${esc(h.season)}" placeholder="2025/26" data-i="${i}" data-k="season"><input type="number" step="0.1" value="${esc(h.scha??'')}" placeholder="sc/ha" data-i="${i}" data-k="scha"><button type="button" class="btn small danger" data-rm="${i}">×</button></div>`).join('')||'<span class="note">Nenhuma safra registrada.</span>'; $$('input',el).forEach(inp=>inp.oninput=()=>{ hv[+inp.dataset.i][inp.dataset.k]=inp.dataset.k==='scha'?num(inp.value):inp.value.trim(); }); $$('[data-rm]',el).forEach(b=>b.onclick=()=>{ hv.splice(+b.dataset.rm,1); drawHv(); }); };
+  const drawHv=()=>{ const el=f.querySelector('[data-hv]'); el.innerHTML=hv.map((h,i)=>`<div class="ln" style="grid-template-columns:1fr 1fr auto"><input value="${esc(h.season)}" placeholder="2025/26" data-i="${i}" data-k="season"><input type="number" inputmode="decimal" step="0.1" value="${esc(h.scha??'')}" placeholder="sc/ha" data-i="${i}" data-k="scha"><button type="button" class="btn small danger" data-rm="${i}">×</button></div>`).join('')||'<span class="note">Nenhuma safra registrada.</span>'; $$('input',el).forEach(inp=>inp.oninput=()=>{ hv[+inp.dataset.i][inp.dataset.k]=inp.dataset.k==='scha'?num(inp.value):inp.value.trim(); }); $$('[data-rm]',el).forEach(b=>b.onclick=()=>{ hv.splice(+b.dataset.rm,1); drawHv(); }); };
   f.querySelector('[data-addhv]').onclick=()=>{ hv.push({season:seasonOf(today()),scha:null}); drawHv(); }; ['rowSp','plantSp','plants'].forEach(n=>f[n].oninput=dens); dens(); drawHv();
   f.onsubmit=e=>{ e.preventDefault(); a.name=f.name.value.trim(); a.use=f.use.value; a.crop=f.crop.value; a.soil=f.soil.value.trim(); a.model=f.model.value.trim()||kb(a.crop).model; a.obs=f.obs.value.trim(); a.season={variety:f.variety.value.trim(),plantYear:num(f.plantYear.value),plantDate:f.plantDate.value,rowSp:num(f.rowSp.value),plantSp:num(f.plantSp.value),plants:num(f.plants.value),expYield:f.expYield.value.trim(),price:num(f.price.value),unit:'sc'}; a.harvests=hv.filter(h=>h.season&&h.scha!=null); { const v2=num(f.limeV2.value), pr=num(f.limePrnt.value); if(v2>0||pr>0) a.lime={...(v2>0?{v2}:{}),...(pr>0?{prnt:pr}:{})}; else delete a.lime; } delete a.example; save(); refreshAll(); toast('Talhão atualizado'); };
 }
@@ -1673,7 +1694,7 @@ RENDER.talhoes=renderAreas;
 let opInputs=[];
 function stockItem(id){ return S.stock.find(i=>i.id===id); }
 function renderOpInputs(){ const ha=+$('#oHa').value||areaHa(S.areas.find(a=>a.id===$('#oArea').value)||{pts:[]})||0;
-  $('#oInputs').innerHTML=opInputs.map((i,idx)=>`<div class="ln"><span>${esc(i.name)} <span class="muted">(${esc(i.unit)}${i.itemId?` · ${fmt(stockItem(i.itemId)?.qty,1)} em estoque`:''})</span></span><input type="number" step="0.001" value="${esc(i.dose)}" data-idx="${idx}" data-f="dose" placeholder="dose/ha"><input type="number" step="0.01" value="${esc(i.price)}" data-idx="${idx}" data-f="price" placeholder="R$/un"><button type="button" class="btn small danger" data-rm="${idx}">×</button></div>`).join('')||'<span class="note">Nenhum insumo nesta operação.</span>';
+  $('#oInputs').innerHTML=opInputs.map((i,idx)=>`<div class="ln"><span>${esc(i.name)} <span class="muted">(${esc(i.unit)}${i.itemId?` · ${fmt(stockItem(i.itemId)?.qty,1)} em estoque`:''})</span></span><input type="number" inputmode="decimal" step="0.001" value="${esc(i.dose)}" data-idx="${idx}" data-f="dose" placeholder="dose/ha"><input type="number" inputmode="decimal" step="0.01" value="${esc(i.price)}" data-idx="${idx}" data-f="price" placeholder="R$/un"><button type="button" class="btn small danger" data-rm="${idx}">×</button></div>`).join('')||'<span class="note">Nenhum insumo nesta operação.</span>';
   $$('#oInputs input').forEach(inp=>inp.oninput=()=>{ opInputs[+inp.dataset.idx][inp.dataset.f]=+inp.value; opCostPreview(); }); $$('#oInputs [data-rm]').forEach(b=>b.onclick=()=>{ opInputs.splice(+b.dataset.rm,1); renderOpInputs(); }); opCostPreview(); }
 function opCostPreview(){ const ha=opHa(); const ins=opInputs.reduce((s,i)=>s+(+i.dose||0)*ha*(+i.price||0),0); const h=harvestCalc(); const tot=ins+(+$('#oSvc').value||0)+(h?.measures>0?h.payTotal:0); $('#oCostPreview').textContent=ha?`${fmt(ha,2)} ha · insumos ${brl(ins)} · total ${brl(tot)} (${brl(tot/ha)}/ha)`:''; }
 let editingOpId=null;
@@ -1681,11 +1702,11 @@ const opArea=()=>S.areas.find(x=>x.id===$('#oArea').value);
 /* colheita de café: medidas × litros ÷ rendimento = sacas beneficiadas; pagamento por medida vira custo de mão de obra */
 function harvestCalc(){ const el=$('#ohCalc'); if($('#oHarvest').hidden){ el.textContent=''; return null; } const m=+$('#ohMeas').value||0, L=+$('#ohMeasL').value||0, rend=+$('#ohRend').value||0, pay=+$('#ohPay').value||0; const liters=m*L, sc=rend>0?liters/rend:0, payTotal=m*pay, ha=opHa();
   const dupF=!editingOpId&&folhas().some(x=>x.areaId===$('#oArea').value&&x.date===($('#oDate').value||today())); el.textContent=(m?`${fmt(liters,0)} L de café da roça ≈ ${fmt(sc,1)} sacas beneficiadas${ha?` (${fmt(sc/ha,1)} sc/ha)`:''}${payTotal?` · mão de obra ${brl(payTotal)}`:''}`:'Informe as medidas colhidas (ou as sacas direto no campo abaixo).')+(dupF?' Atenção: já existe folha de apontamento neste dia e talhão (aba Colheita); não lance a mesma colheita duas vezes.':''); return {measures:m,measureL:L,liters,rend,pay,payTotal,sc,method:$('#ohMethod').value,team:$('#ohTeam').value.trim()}; }
-function opCarWarn(){ const f=$('#formOp'); delete f.dataset.ok; $('#oSubmit').textContent=editingOpId?'Salvar alterações':'Salvar operação'; const el=$('#oWarn'); const w=$('#oType').value==='Colheita'?carenciaAtiva($('#oArea').value,$('#oDate').value||today(),editingOpId):null; el.hidden=!w;
+function opCarWarn(){ const f=$('#formOp'); delete f.dataset.ok; delete f.dataset.stk; $('#oSubmit').textContent=editingOpId?'Salvar alterações':'Salvar operação'; const el=$('#oWarn'); const w=$('#oType').value==='Colheita'?carenciaAtiva($('#oArea').value,$('#oDate').value||today(),editingOpId):null; el.hidden=!w;
   if(w) el.innerHTML=`<b>Carência ativa neste talhão:</b> colheita liberada a partir de <b>${dateBR(w.until)}</b> (${esc(w.op.type)} em ${dateBR(w.op.date)}, carência de ${esc(w.op.carencia)} dias). Colher antes pode deixar resíduo acima do limite.`; }
 function opFormToggle(){ const t=$('#oType').value, a=opArea(); const harv=t==='Colheita'&&a?.crop==='Café'; $('#oHarvest').hidden=!harv; $('#oYieldLab').textContent=harv?'Sacas beneficiadas (se não usar medidas)':'Produção colhida (sacas)'; if(!harv) $('#oYield').readOnly=false;
   $('#oFlower').hidden=t!=='Florada (registro)'; $('#oSafety').hidden=!(SPRAY(t)||opInputs.some(i=>+i.carencia>0||+i.reentrada>0)||+$('#oCar').value>0); harvestCalc(); opCarWarn(); }
-function opResetForm(){ editingOpId=null; opInputs=[]; const f=$('#formOp'); f.reset(); delete f.dataset.ok; $('#oYield').readOnly=false; $('#oCancelEdit').hidden=true; $('#oDate').value=today(); renderOpInputs(); opFormToggle(); }
+function opResetForm(){ editingOpId=null; opInputs=[]; const f=$('#formOp'); f.reset(); delete f.dataset.ok; delete f.dataset.stk; $('#oYield').readOnly=false; $('#oCancelEdit').hidden=true; $('#oDate').value=today(); renderOpInputs(); opFormToggle(); }
 function opEdit(o){ if(isFolha(o)){ showTab('colheita'); $('#colSeg [data-sub="apont"]').click(); folhaOpenOp(o); return; } editingOpId=o.id; const f=$('#formOp'); f.closest('details').open=true; $('#oType').value=o.type; $('#oDate').value=o.date||today(); $('#oArea').value=o.areaId; const a=opArea(); $('#oHa').value=(a&&Math.abs((+o.ha||0)-areaHa(a))>0.005)?(o.ha||''):'';
   $('#oMachine').value=o.machine||''; $('#oHours').value=o.hours||''; $('#oSvc').value=o.svc||''; $('#oWho').value=o.who||''; $('#oYield').value=o.yield||''; $('#oYield').readOnly=false; $('#oObs').value=o.obs||'';
   opInputs=(o.inputs||[]).map(i=>({itemId:i.itemId||null,name:i.name,unit:i.unit,dose:+i.dose||0,price:+i.qty?+((+i.cost||0)/(+i.qty)).toFixed(4):(stockItem(i.itemId)?.price||0),carencia:i.carencia,reentrada:i.reentrada}));
@@ -1709,6 +1730,9 @@ $('#formOp').onsubmit=e=>{ e.preventDefault(); const ha=opHa(); if(!ha){ toast('
   if(type==='Florada (registro)'){ o.florada={intensity:$('#oFlowerInt').value}; if(+$('#oFlowerPct').value>0) o.florada.pct=+$('#oFlowerPct').value; }
   if(type.startsWith('Manejo de pasto')) o.obs=o.obs||'Ver aba Pecuária para mover lotes.';
   { const ls=editingOpId?lotsOfOp(editingOpId):[]; if(ls.length&&!(o.type==='Colheita'&&+o.harvest?.liters>0)){ toast(`Colheita usada no lote ${ls.map(l=>l.code).join(', ')}: mantenha as medidas (litros) ou tire do lote antes.`); return; } }
+  { const prev=editingOpId?S.ops.find(x=>x.id===editingOpId):null; const q=(list,id)=>(list||[]).filter(i=>i.itemId===id).reduce((t,i)=>t+(+i.qty||0),0);
+    const short=[...new Set(inputs.map(i=>i.itemId).filter(Boolean))].map(id=>{ const it=stockItem(id); if(!it) return null; const d=+(q(inputs,id)-q(prev?.inputs,id)).toFixed(3); return d>0&&d>it.qty+1e-9?`${it.name}: há ${fmt(Math.max(it.qty,0),1)} ${it.unit} e a operação usa ${fmt(d,1)} ${it.unit}`:null; }).filter(Boolean);
+    const sig=short.join('; '); if(sig&&e.target.dataset.stk!==sig){ e.target.dataset.stk=sig; $('#oSubmit').textContent='Salvar mesmo assim'; toast('Estoque insuficiente — '+sig+'. Dê entrada no estoque ou toque em "Salvar mesmo assim".'); return; } }
   /* estoque: lança só a diferença em relação ao que já tinha sido baixado (vale para operação nova e editada) */
   const old=editingOpId?S.ops.find(x=>x.id===editingOpId):null; const qOf=(list,id)=>(list||[]).filter(i=>i.itemId===id).reduce((s,i)=>s+(+i.qty||0),0);
   new Set([...(old?.inputs||[]),...inputs].map(i=>i.itemId).filter(Boolean)).forEach(id=>{ const it=stockItem(id); if(!it) return; const d=+(qOf(inputs,id)-qOf(old?.inputs,id)).toFixed(3); if(!d) return; it.qty=+(it.qty-d).toFixed(3); S.moves.push({id:uid(),itemId:id,date:o.date,qty:-d,ref:`${old?'Edição':'Operação'}: ${o.type} – ${areaName(o.areaId)}`}); });
@@ -1851,7 +1875,7 @@ function renderLots(){ const lots=byFarm(S.lots); const head=lots.reduce((s,l)=>
     <div class="btnrow" style="margin-top:8px"><button class="btn small" data-act="move">Mover de piquete</button><button class="btn small" data-act="edit">Editar</button><button class="btn small danger" data-act="del">Excluir</button></div><div class="editbox" hidden></div></div>`; }).join('')||'<p class="note">Nenhum lote. Crie o primeiro lote acima.</p>';
   $$('#lotList .card').forEach(card=>{ const l=S.lots.find(x=>x.id===card.dataset.id); const box=card.querySelector('.editbox');
     card.querySelector('[data-act=move]').onclick=()=>{ if(!box.hidden){ box.hidden=true; return; } box.hidden=false; const pad=A().filter(a=>a.use==='Pecuária'); box.innerHTML=`<form class="f" style="margin-top:8px"><div class="row3"><label class="fl">Para o piquete<select name="to">${opt(pad,'', 'curral / confinamento')}</select></label><label class="fl">Data<input name="date" type="date" value="${today()}"></label><label class="fl">&nbsp;<button class="btn primary small" type="submit">Mover</button></label></div>${pad.map(a=>{ const st=paddockState(a); return `<div class="note">${esc(a.name)}: ${st.lots.length?`ocupado (${fmt(st.rate,2)} UA/ha, ${st.occ} d)`:`descanso ${st.rest??'—'} d`}</div>`; }).join('')}</form>`; box.querySelector('form').onsubmit=e=>{ e.preventDefault(); const f=e.target; const from=l.areaId; S.rotations.push({id:uid(),lotId:l.id,fromArea:from,areaId:f.to.value||null,date:f.date.value||today()}); l.areaId=f.to.value||null; l.since=f.date.value||today(); if(f.to.value||from) S.ops.push({id:uid(),areaId:f.to.value||from,type:'Manejo de pasto (entrada/saída)',date:l.since,ha:0,inputs:[],machine:'',hours:0,svc:0,who:'',obs:`Lote ${l.name}: ${l.head} cab`,cost:0}); save(); refreshAll(); toast('Lote movido'); }; };
-    card.querySelector('[data-act=edit]').onclick=()=>{ if(!box.hidden){ box.hidden=true; return; } box.hidden=false; box.innerHTML=`<form class="f" style="margin-top:8px"><div class="row3"><label class="fl">Nome<input name="name" value="${esc(l.name)}"></label><label class="fl">Cabeças<input name="head" type="number" value="${esc(l.head)}"></label><label class="fl">Peso médio<input name="weight" type="number" value="${esc(l.weight)}"></label></div><div class="btnrow"><button class="btn primary small" type="submit">Salvar</button></div></form>`; box.querySelector('form').onsubmit=e=>{ e.preventDefault(); const f=e.target; l.name=f.name.value; l.head=+f.head.value; l.weight=+f.weight.value; delete l.example; save(); refreshAll(); }; };
+    card.querySelector('[data-act=edit]').onclick=()=>{ if(!box.hidden){ box.hidden=true; return; } box.hidden=false; box.innerHTML=`<form class="f" style="margin-top:8px"><div class="row3"><label class="fl">Nome<input name="name" value="${esc(l.name)}"></label><label class="fl">Cabeças<input name="head" type="number" inputmode="decimal" value="${esc(l.head)}"></label><label class="fl">Peso médio<input name="weight" type="number" inputmode="decimal" value="${esc(l.weight)}"></label></div><div class="btnrow"><button class="btn primary small" type="submit">Salvar</button></div></form>`; box.querySelector('form').onsubmit=e=>{ e.preventDefault(); const f=e.target; l.name=f.name.value; l.head=+f.head.value; l.weight=+f.weight.value; delete l.example; save(); refreshAll(); }; };
     const del=card.querySelector('[data-act=del]'); del.onclick=()=>confirmBtn(del,'Confirmar',()=>{ S.lots=S.lots.filter(x=>x.id!==l.id); save(); refreshAll(); }); });
   $('#paddockList').innerHTML=pad.map(a=>{ const st=paddockState(a); const k=kb(a.crop); const cls=st.lots.length?(st.rate>3?'crit':st.rate>2.5?'warn':'ok'):(k.rest&&st.rest!=null&&st.rest>=k.rest[0]?'ok':'info'); return `<div class="card"><h3>${esc(a.name)} <span class="chip ${cls}">${st.lots.length?`${fmt(st.rate,2)} UA/ha`:(st.rest!=null?`descanso ${st.rest} d`:'nunca ocupado')}</span></h3><div class="meta">${esc(a.crop)} · ${fmt(st.ha,1)} ha${k.rest?` · descanso alvo ${k.rest[0]}–${k.rest[1]} d`:''}</div>${st.lots.length?`<div class="note">${st.lots.map(l=>`${esc(l.name)} (${esc(l.head)} cab) há ${l.since?daysBetween(l.since,today()):'?'} d`).join(' · ')}</div>`:''}</div>`; }).join('')||'<p class="note">Nenhum talhão com uso "Pecuária". Edite um talhão ou mapeie um piquete.</p>'; }
 $('#formWeigh').onsubmit=e=>{ e.preventDefault(); const lot=S.lots.find(l=>l.id===$('#wLot').value); if(!lot) return; const w={id:uid(),lotId:lot.id,date:$('#wDate').value||today(),kg:+$('#wKg').value}; S.weighs.push(w); lot.weight=w.kg; save(); e.target.reset(); refreshAll(); const g=lotGmd(lot); toast(g?`Pesagem salva — GMD ${fmt(g.gmd,3)} kg/dia`:'Pesagem salva'); };
@@ -1921,6 +1945,9 @@ RENDER.tarefas=renderTasks;
 
 /* ============================ painel ============================ */
 function renderDashboard(){ const f=farm(); const ar=A(); const ha=ar.reduce((s,a)=>s+areaHa(a),0); const se=curSeason(); const t=finTotals(se); const lots=byFarm(S.lots); const head=lots.reduce((s,l)=>s+(+l.head||0),0); const alerts=alertItems().filter(x=>x.sev==='crit'||x.sev==='warn'); const late=byFarm(S.tasks).filter(x=>!x.done&&x.due&&x.due<today()).length; const mipOver=S.mip.filter(m=>ar.some(a=>a.id===m.areaId)&&m.th&&m.count>=m.th).length;
+  { const el=$('#dashBackup'); const mine=f&&(S.areas.some(a=>a.farmId===f.id&&!a.example)||S.ops.some(o=>!o.example&&farmOfRec('ops',o)===f.id)||S.photos.length>0);
+    const last=+S.settings.lastBackup||0, days=last?Math.floor((Date.now()-last)/864e5):null, need=!!mine&&!f.cloud&&(days==null||days>=7);
+    el.hidden=!need; if(need){ el.innerHTML=`<div class="eyebrow">Backup</div><p style="margin:6px 0 0"><b>${days==null?'Nenhum backup feito neste aparelho.':`Último backup há ${days} dias.`}</b></p><p class="note">Os registros e as fotos desta propriedade estão só neste aparelho. Baixe o arquivo e guarde fora do celular.</p><div class="btnrow" style="margin-top:6px"><button class="btn primary small" type="button" id="dashBackupGo">Fazer backup agora</button></div>`; $('#dashBackupGo').onclick=exportBackup; } else el.innerHTML=''; }
   $('#dashFarm').textContent=f?f.name:'Painel'; $('#dashSeason').textContent=f?`${f.city?f.city+' · ':''}safra ${se} (${seasonSpan(se)})`:'';
   $('#dashStats').innerHTML=`<div class="stat"><b class="num">${fmt(ha,1)} ha</b><span>${ar.length} talhões</span></div><div class="stat ${alerts.length?'warn':'ok'}"><b class="num">${alerts.length}</b><span>alertas ativos</span></div><div class="stat"><b class="num">${brlK(t.total)}</b><span>custo da safra</span></div><div class="stat ${t.margin<0?'crit':'ok'}"><b class="num">${brlK(t.margin)}</b><span>resultado até agora</span></div><div class="stat"><b class="num">${fmt(head,0)}</b><span>cabeças · ${fmt(lots.reduce((s,l)=>s+lotUA(l),0),0)} UA</span></div><div class="stat ${late?'crit':''}"><b class="num">${late}</b><span>tarefas atrasadas</span></div><div class="stat ${mipOver?'crit':''}"><b class="num">${mipOver}</b><span>MIP acima do NC</span></div><div class="stat"><b class="num">${S.samples.filter(s=>ar.some(a=>a.id===s.areaId)).length}</b><span>amostras</span></div>`;
   $('#dashAlerts').innerHTML=`<div class="eyebrow">Alertas</div>`+(alerts.length?alerts.slice(0,5).map(x=>`<div class="alert ${x.sev}" style="margin-top:6px"><b>${esc(x.title)}</b><div class="when">${esc(x.area)}${x.when?' · '+esc(x.when):''}</div></div>`).join('')+(alerts.length>5?`<p class="note">+${alerts.length-5} na aba Clima</p>`:''):`<p class="note" style="margin-top:6px">${S.alerts.at?'Sem alertas críticos.':'Atualize a previsão na aba Clima.'}</p>`);
@@ -2338,8 +2365,25 @@ function renderConfig(){ SYNC.render(); $('#farmList').innerHTML=S.farms.map(f=>
 RENDER.config=renderConfig;
 const csvCell=v=>typeof v==='number'?(isFinite(v)?String(+v.toFixed(6)).replace('.',','):''):String(v??'');
 function csv(rows){ return rows.map(r=>r.map(v=>`"${csvCell(v).replace(/"/g,'""')}"`).join(';')).join('\r\n'); }
-$$('[data-exp]').forEach(b=>b.onclick=()=>{ const k=b.dataset.exp; let txt='', name='', extra=''; const ar=A();
-  if(k==='json'){ txt=JSON.stringify(S,null,1); name='agromapa-backup.json'; }
+/* Backup completo: registros + arquivos das fotos guardadas neste aparelho. O nome leva a propriedade e a data. */
+function blobToDataUrl(b){ return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=()=>rej(fr.error); fr.readAsDataURL(b); }); }
+let BACKUP_BUSY=false;
+async function exportBackup(){ if(BACKUP_BUSY) return; BACKUP_BUSY=true; const note=$('#expNote'); const say=t=>{ if(note) note.textContent=t; };
+  try{ say('Preparando o backup…'); try{ await persistNow(); }catch(_){}
+    const photoFiles={}; let n=0, miss=0;
+    for(const p of S.photos){ let t=null, f=null; try{ t=await DB.get('blobs','photo:'+p.id+':t'); f=await DB.get('blobs','photo:'+p.id+':f'); }catch(_){}
+      if(!t&&!f){ miss++; continue; } const o={}; if(t) o.t=await blobToDataUrl(t); if(f) o.f=await blobToDataUrl(f); photoFiles[p.id]=o; n++; }
+    const slug=(farm()?.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-+|-+$/g,'').toLowerCase().slice(0,40)||'propriedade';
+    const name=`agromapa-backup-${slug}-${today()}.json`;
+    const body=JSON.stringify({...S,backupInfo:{format:'agromapa-backup',version:2,at:new Date().toISOString(),photos:n,photosMissing:miss},photoFiles});
+    const mb=body.length/1048576; let dl=false;
+    try{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([body],{type:'application/json;charset=utf-8'})); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000); dl=true; }catch(_){}
+    if(!dl){ const ta=$('#expOut'); ta.hidden=false; ta.value=JSON.stringify({...S,backupInfo:{format:'agromapa-backup',version:2,at:new Date().toISOString(),photos:0,photosMissing:S.photos.length}}); say('O navegador não permitiu baixar o arquivo. Copie o texto abaixo (sem as fotos) e guarde num arquivo .json.'); toast('Não foi possível baixar o backup. Veja em Ajustes → Exportar e importar.'); return; }
+    S.settings.lastBackup=Date.now(); save(); if(RENDER.painel) RENDER.painel();
+    const msg=`Backup baixado: ${name} (${fmt(mb,1)} MB) com ${n} foto(s)${miss?` — ${miss} foto(s) sem cópia neste aparelho ficaram de fora`:''}. Guarde o arquivo fora do celular (e-mail, nuvem ou computador).`; say(msg); toast(msg);
+  }catch(err){ say('Backup não gerado: '+(err?.message||'erro')); toast('Backup não gerado: '+(err?.message||'erro')); }
+  finally{ BACKUP_BUSY=false; } }
+$$('[data-exp]').forEach(b=>b.onclick=()=>{ const k=b.dataset.exp; if(k==='json'){ exportBackup(); return; } let txt='', name='', extra=''; const ar=A();
   const fb=farm()?.boundary; const ring=pts=>[...pts,pts[0]].map(p=>[p.lng,p.lat]);
   if(k==='kml'){ const pm=(n,pts,col)=>`<Placemark><name>${esc(n)}</name><Style><LineStyle><color>${col}</color><width>3</width></LineStyle><PolyStyle><fill>0</fill></PolyStyle></Style><Polygon><outerBoundaryIs><LinearRing><coordinates>${ring(pts).map(c=>c.join(',')).join(' ')}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>`; txt=`<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${esc(farm().name)}</name>${fb?pm(farm().name+' – divisa ('+fb.area.toFixed(2)+' ha)',fb.pts,'ff3fd2ff'):''}${ar.map(a=>pm(a.name,a.pts,'ff7ad24f')).join('')}</Document></kml>`; name='propriedade.kml'; }
   if(k==='geojson'){ txt=JSON.stringify({type:'FeatureCollection',features:[...(fb?[{type:'Feature',properties:{name:farm().name+' (divisa)',kind:'divisa',ha:+fb.area.toFixed(3),perimetro_m:Math.round(fb.perim)},geometry:{type:'Polygon',coordinates:[ring(fb.pts)]}}]:[]),...ar.map(a=>({type:'Feature',properties:{name:a.name,kind:'talhao',use:a.use,crop:a.crop,ha:+areaHa(a).toFixed(3),soil:a.soil},geometry:{type:'Polygon',coordinates:[ring(a.pts)]}}))]},null,1); name='propriedade.geojson'; }
@@ -2351,18 +2395,30 @@ $$('[data-exp]').forEach(b=>b.onclick=()=>{ const k=b.dataset.exp; let txt='', n
   const ta=$('#expOut'); ta.hidden=false; ta.value=txt; let dl=false; try{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([(k.startsWith('csv')?'\ufeff':'')+txt],{type:k.startsWith('csv')?'text/csv;charset=utf-8':'text/plain;charset=utf-8'})); a.download=name; document.body.appendChild(a); a.click(); a.remove(); dl=true; }catch(e){} navigator.clipboard?.writeText(txt).then(()=>{ $('#expNote').textContent=`${name} copiado para a área de transferência${dl?' (e download iniciado, se o navegador permitir)':''}.${extra?' '+extra:''}`; }).catch(()=>{ ta.select(); $('#expNote').textContent='Selecione e copie o texto abaixo.'+(extra?' '+extra:''); }); });
 /* Restauração segura: acrescenta/atualiza registros pelo id e nunca apaga os que já existem
    (antes, substituir o estado inteiro apagava — e enviava à nuvem como exclusão — tudo que não estivesse no arquivo). */
-function mergeBackup(src){ return AgroBackup.prepare(src,S,{keys:Object.keys(SKEYS),uid,isUUID}); }
+function mergeBackup(src){ const {photoFiles,backupInfo,...rest}=src&&typeof src==='object'&&!Array.isArray(src)?src:{}; return AgroBackup.prepare(src&&typeof src==='object'&&!Array.isArray(src)?rest:src,S,{keys:Object.keys(SKEYS),uid,isUUID}); }
 $('#impBackup').onchange=async e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f) return;
   let source,result;
-  try{ if(f.size>20*1024*1024) throw new Error('O backup deve ter até 20 MB.'); source=JSON.parse(await f.text()); mergeBackup(source); }
+  try{ if(f.size>200*1024*1024) throw new Error('O backup deve ter até 200 MB.'); source=JSON.parse(await f.text()); mergeBackup(source); }
   catch(err){ toast('Backup não restaurado: '+err.message); return; }
-  try{ await queueLocalWrite(async()=>{ result=mergeBackup(source); S=result.state; await persistCommit(); }); }
+  try{ await queueLocalWrite(async()=>{ result=mergeBackup(source); S=result.state;
+      /* propriedade vazia criada só para o app abrir (depois de apagar os dados) sai quando o backup traz as propriedades de verdade */
+      const inFile=new Set((source.farms||[]).map(x=>x&&x.id)); const used=id=>Object.keys(SKEYS).some(k=>k!=='farms'&&(S[k]||[]).some(r=>farmOfRec(k,r)===id));
+      S.farms=S.farms.filter(x=>!(S.farms.length>1&&!inFile.has(x.id)&&!x.cloud&&x.name==='Minha propriedade'&&!x.city&&!x.car&&!x.boundary&&!used(x.id)));
+      if(!farmById(S.farmId)&&S.farms.length) S.farmId=S.farms[0].id;
+      await persistCommit(); }); }
   catch(err){ showSaveFailure(err); refreshAll(); toast('Backup ainda não gravado. Libere espaço e use Tentar salvar novamente; mantenha esta aba aberta.'); return; }
-  refreshAll(); fitFarm(); toast(`Backup restaurado: ${result.added} registro(s) novo(s), ${result.updated} atualizado(s). Nada foi apagado.`);
+  /* fotos do backup (formato v2): grava os arquivos das fotos que existem nos registros restaurados */
+  let ph=0; const files=source&&typeof source.photoFiles==='object'&&source.photoFiles&&!Array.isArray(source.photoFiles)?source.photoFiles:null;
+  if(files){ const ids=new Set(S.photos.map(p=>p.id)); const img=v=>typeof v==='string'&&/^data:image\/(jpeg|png);base64,/.test(v);
+    for(const [id,v] of Object.entries(files)){ if(!ids.has(id)||!v||typeof v!=='object') continue;
+      try{ let ok=false; if(img(v.t)){ await DB.set('blobs','photo:'+id+':t',dataUrlToBlob(v.t)); ok=true; } if(img(v.f)){ await DB.set('blobs','photo:'+id+':f',dataUrlToBlob(v.f)); ok=true; } if(ok){ const u=PHOTO_URLS.get(id); if(u) URL.revokeObjectURL(u); PHOTO_URLS.delete(id); ph++; } }catch(_){} } }
+  const semFotos=!files&&S.photos.length?' Este arquivo é de um formato antigo, sem as fotos.':'';
+  refreshAll(); fitFarm(); toast(`Backup restaurado: ${result.added} registro(s) novo(s), ${result.updated} atualizado(s)${ph?`, ${ph} foto(s)`:''}. Nada foi apagado.${semFotos}`);
 };
-$('#btnClearEx').onclick=()=>{ ['areas','samples','stock','ops','lots','weighs','health','rotations','fin','tasks','rain','mip','mipPoints','clots'].forEach(k=>{ S[k]=S[k].filter(x=>!x.example); }); S.moves=S.moves.filter(m=>S.stock.some(i=>i.id===m.itemId)); S.farms.forEach(f=>{ delete f.example; if(f.boundary?.example) delete f.boundary; }); save(); refreshAll(); toast('Dados de exemplo removidos'); };
-$('#btnWipe').onclick=e=>confirmBtn(e.target,'Apagar apenas os dados deste espaço?',async()=>{ WIPING=true; clearTimeout(persistT); persistT=null; try{ await persistP; }catch(_){} await SYNC.idle(); await DB.atomic(DB_STORES,async op=>{ for(const st of DB_STORES) if(st!=='meta') await op(st,'clear'); const keys=await op('meta','getAllKeys'); for(const key of keys) if(!key.startsWith('legacy-v1:')&&!key.startsWith('local-copy-v1:')) await op('meta','delete',key); }); location.reload(); });
+$('#btnClearEx').onclick=()=>{ ['areas','samples','stock','ops','lots','weighs','health','rotations','fin','tasks','rain','mip','mipPoints','clots'].forEach(k=>{ S[k]=S[k].filter(x=>!x.example); }); S.moves=S.moves.filter(m=>S.stock.some(i=>i.id===m.itemId)); let renamed=false; S.farms.forEach(f=>{ if(f.example&&f.name==='Fazenda Exemplo'){ f.name='Minha propriedade'; f.city=''; renamed=true; } delete f.example; if(f.boundary?.example) delete f.boundary; }); save(); refreshAll();
+  toast(renamed?'Dados de exemplo removidos. Informe o nome e o município da sua propriedade em "Editar dados da propriedade", aqui em Ajustes.':'Dados de exemplo removidos'); };
+$('#btnWipe').onclick=e=>confirmBtn(e.target,'Apagar apenas os dados deste espaço?',async()=>{ WIPING=true; clearTimeout(persistT); persistT=null; try{ await persistP; }catch(_){} await SYNC.idle(); await DB.atomic(DB_STORES,async op=>{ for(const st of DB_STORES) if(st!=='meta') await op(st,'clear'); const keys=await op('meta','getAllKeys'); for(const key of keys) if(!key.startsWith('legacy-v1:')&&!key.startsWith('local-copy-v1:')) await op('meta','delete',key); }); try{ sessionStorage.setItem('agromapa-sem-exemplo','1'); }catch(_){} location.reload(); });
 
 /* ============================ instalação como aplicativo ============================
    O app é um PWA: no Android e no computador (Chrome, Edge) o navegador oferece "Instalar"; no iPhone é Compartilhar →
@@ -2417,7 +2473,7 @@ async function swSetup(){ if(!(location.protocol.startsWith('http')&&'serviceWor
   if(typeof BroadcastChannel!=='undefined'){ accountChannel=new BroadcastChannel('agromapa-accounts-v1'); accountChannel.onmessage=()=>checkAccountChange(); }
   window.addEventListener('storage',e=>{ if(e.key==='agromapa-account-change') checkAccountChange(); }); window.addEventListener('focus',()=>checkAccountChange());
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkAccountChange(); });
-  await ACCOUNTS.assertActive(); await load(); $('.app').hidden=false; dmMigrate(); buildNav(); segInit('campoSeg'); segInit('pecSeg'); segInit('colSeg'); initMap(); fillSelects(); drawAll(); Object.values(RENDER).forEach(f=>f()); netPill(); updateTilePill(); setGps('GPS parado','');
+  await ACCOUNTS.assertActive(); await load(); seasonGuard(); $('.app').hidden=false; dmMigrate(); buildNav(); segInit('campoSeg'); segInit('pecSeg'); segInit('colSeg'); initMap(); fillSelects(); drawAll(); Object.values(RENDER).forEach(f=>f()); netPill(); updateTilePill(); setGps('GPS parado','');
   const h=location.hash.slice(1); showTab(TABS.some(t=>t[0]===h)?h:(S.settings.tab||'painel'));
   await SYNC.init();
   await swSetup();
