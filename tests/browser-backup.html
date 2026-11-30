@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Backup real IndexedDB</title><h1>Teste de recuperação com fotos</h1><p id="result">Executando…</p><script src="../storage.js"></script><script src="../complete-backup.js"></script><script>
+(async()=>{try{
+const id=crypto.randomUUID(),pid=crypto.randomUUID(),owner=crypto.randomUUID(),ctx={owner,project:'https://backup-test.supabase.co'};
+const src=AgroStorage.createDatabase('agro-test-src-'+id),dst=AgroStorage.createDatabase('agro-test-dst-'+id);
+const photo={id:pid,farmId:id,hasBlob:true};
+await src.batch({records:[['farms:'+id,{k:'farms',id,rec:{id,name:'Teste',cloud:true},o:0}],['photos:'+pid,{k:'photos',id:pid,rec:photo,o:0}]],outbox:[['photos:'+pid,{k:'photos',id:pid,table:'photos',farm:id,data:photo,deleted:false,seq:100}]],blobs:[['photo:'+pid+':t',new Blob([new Uint8Array([1,2,3,4])],{type:'image/jpeg'})]],kv:[['local',{schema:4,farmId:id,settings:{},alerts:{items:[]},forecast:{}}]]});
+const backup=await AgroCompleteBackup.encode(await src.snapshot(),ctx);
+await AgroCompleteBackup.restore(dst,backup,ctx);await AgroCompleteBackup.restore(dst,backup,ctx);
+const bytes=new Uint8Array(await (await dst.get('blobs','photo:'+pid+':t')).arrayBuffer());
+if(bytes.join(',')!=='1,2,3,4'||(await dst.get('outbox','photos:'+pid)).seq!==100)throw Error('Foto ou pendência alterada');
+let blocked=false;try{await AgroCompleteBackup.restore(dst,backup,{...ctx,owner:'other-account'});}catch{blocked=true;}if(!blocked)throw Error('Outra conta aceita');
+document.getElementById('result').textContent='PASSOU: foto íntegra, fila preservada, restauração repetida e outra conta bloqueada em IndexedDB real.';
+}catch(e){document.getElementById('result').textContent='FALHOU: '+e.message;}})();
+</script>

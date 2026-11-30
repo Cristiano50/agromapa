@@ -1,4 +1,4 @@
-AgroMapa v0.9 — app instalável (PWA). Publicado no GitHub Pages. Os dados ficam no aparelho de quem usa; este repositório tem só o código.
+AgroMapa v0.10 — app instalável (PWA). Publicado no GitHub Pages. Os dados ficam no aparelho de quem usa; este repositório tem só o código.
 
 ## Executar e verificar
 
@@ -50,3 +50,15 @@ Envios recusados são arquivados atomicamente em Alterações preservadas, com d
 Controles de exclusão de tarefas têm área mínima de 44 × 44 px e nomes acessíveis. Recursos externos só são habilitados por config.features (reports, imports, licensedMaps), após disponibilização do respectivo servidor.
 
 Validação completa local: node --test tests/*.test.cjs tests/*.test.mjs. Testes remotos com duas contas continuam dependentes da implantação Supabase; não foram executados nesta revisão.
+
+## Recuperação completa (v0.10)
+
+Em Ajustes → Exportar e importar, o backup completo inclui registros, fotos locais (miniatura e original quando existente), fila de envio, exclusões pendentes, conflitos e versões. Fotos já na nuvem e ausentes no aparelho precisam ser baixadas antes da exportação; sem acesso, o aplicativo informa a falha e não gera um backup incompleto. Não inclui senhas, sessões, mapas offline ou outros espaços de conta. Limite do arquivo: 200 MB.
+
+Restaure backups de conta estando na mesma conta e projeto; backups locais ficam no espaço local. A restauração acrescenta propriedades ausentes ou aceita cópias idênticas. Dados diferentes, versões ou pendências mais recentes cancelam a operação inteira: não sobrescreva seu trabalho para tentar importar uma cópia antiga. Preferências existentes têm prioridade; clima e logos ausentes são recuperados. Arquivos JSON antigos continuam aceitos pelo importador de registros.
+
+Permissões financeiras também restringem o painel, exportação de custos e backup completo de propriedades sem acesso financeiro. Cópias offline já baixadas não são apagadas. Rascunhos de operações e lançamentos impedem trocar ou criar propriedade até salvar/cancelar.
+
+A chuva do painel é filtrada pelo ponto de medição escolhido. Os alertas meteorológicos de outros talhões são preservados; consultas falhas mantêm os últimos dados válidos e terminam em até 15 segundos por consulta.
+
+Validação: execute node --test tests/*.test.cjs tests/*.test.mjs. O teste tests/browser-backup.html verifica fotos, fila e restauração repetida com IndexedDB real; abra em uma origem local nova, sem o service worker do aplicativo. Isso não substitui teste de login/sincronização com Supabase real.
