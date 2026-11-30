@@ -51,6 +51,22 @@ Controles de exclusão de tarefas têm área mínima de 44 × 44 px e nomes aces
 
 Validação completa local: node --test tests/*.test.cjs tests/*.test.mjs. Testes remotos com duas contas continuam dependentes da implantação Supabase; não foram executados nesta revisão.
 
+## Correções de campo (29/11/2026)
+
+- Backup: o arquivo leva os registros e as fotos guardadas no aparelho (formato `agromapa-backup` v2), com propriedade e data no nome; a restauração grava as fotos e aceita arquivos antigos (sem fotos). Limite de 200 MB. O Painel lembra do backup quando a propriedade está só no aparelho e o último tem 7 dias ou mais.
+- Demarcação: a trava de tela acesa é pedida de novo quando o app volta do segundo plano.
+- Ano agrícola: com operações ou lançamentos, o início automático (outubro com café, julho sem) é fixado na propriedade em vez de mudar ao criar ou excluir um talhão de café.
+- Exclusão de talhão: "Desfazer" por 8 s; nesse intervalo a exclusão não é gravada nem enviada.
+- Operações: aviso de estoque insuficiente antes de deixar o saldo negativo ("Salvar mesmo assim" confirma).
+- Primeiro uso: remover o exemplo renomeia a propriedade para "Minha propriedade"; apagar os dados do espaço não repõe o exemplo.
+- Sanidade: "Vacina aftosa" saiu da lista (vacinação encerrada no Brasil em 2024). Campos numéricos abrem teclado numérico.
+
+Verificado nos testes do repositório e em navegador sem interface com tela de celular; não verificado em aparelho físico nem com servidor real.
+
+## Compartilhamento e administradores
+
+Uma propriedade enviada à nuvem pode ser compartilhada por convite (link de uso único, 7 dias). Papéis: **dono** (quem cadastrou; não pode ser alterado nem removido), **administrador** (todos os dados e as permissões dos membros: convidar em qualquer papel, mudar o papel, remover), **gerente** (todos os dados, inclusive financeiro; convida técnico e leitor), **técnico** (dados de campo, sem financeiro) e **leitor** (só consulta). As regras valem no servidor (`supabase/migrations`), não só na tela; convite criado por quem perdeu o papel deixa de valer. Depende do servidor implantado conforme `supabase/DEPLOY.md`. O papel de administrador está na migração inicial: se ela já tiver sido aplicada num projeto antes desta alteração, é preciso reaplicar num projeto novo ou escrever uma migração de ajuste.
+
 ## Recuperação completa (v0.10)
 
 Em Ajustes → Exportar e importar, o backup completo inclui registros, fotos locais (miniatura e original quando existente), fila de envio, exclusões pendentes, conflitos e versões. Fotos já na nuvem e ausentes no aparelho precisam ser baixadas antes da exportação; sem acesso, o aplicativo informa a falha e não gera um backup incompleto. Não inclui senhas, sessões, mapas offline ou outros espaços de conta. Limite do arquivo: 200 MB.

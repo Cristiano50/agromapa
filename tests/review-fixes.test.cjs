@@ -4,7 +4,7 @@ const section=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)))
 test('financial permission denies unknown, downgraded and revoked cloud roles',()=>{
  const c=vm.createContext({});vm.runInContext(section('function canSeeFinance','function renderFin'),c);
  for(const f of [{cloud:true},{cloud:true,_role:'viewer'},{cloud:true,_role:'agronomist'},{cloud:true,_role:'owner',_accessDenied:true}]) assert.equal(c.canSeeFinance(f),false);
- for(const f of [{cloud:false},{cloud:true,_role:'owner'},{cloud:true,_role:'manager'}]) assert.equal(c.canSeeFinance(f),true);
+ for(const f of [{cloud:false},{cloud:true,_role:'owner'},{cloud:true,_role:'admin'},{cloud:true,_role:'manager'}]) assert.equal(c.canSeeFinance(f),true);
 });
 test('farm switch leaves draft and current property intact until saved or cancelled',()=>{
  const select={},S={farmId:'A'},dirtyForms=new Set(['formFin']);let saves=0;

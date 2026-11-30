@@ -26,7 +26,7 @@
   function cleanRecord(rec){const copy=structuredClone(rec);for(const key of ['_role','_members','_bSeeded'])delete copy[key];return copy;}
   function cleanValue(store,value){const v=structuredClone(value);if(store==='records'&&v?.k==='farms')v.rec=cleanRecord(v.rec);if(store==='outbox'&&v?.k==='farms')v.data=cleanRecord(v.data);if(store==='conflicts'&&v?.k==='farms'){v.mine=cleanRecord(v.mine);if(v.server?.data)v.server.data=cleanRecord(v.server.data);}
     if(store==='kv'&&object(v)){for(const k of Object.keys(v))if(!['settings','alerts','forecast','dmSession','farmId','schema'].includes(k))delete v[k];
-      if(object(v.settings))for(const k of Object.keys(v.settings))if(!['base','tab','soilUnit','finSeason','instHide','layers','logos','colArea','colTeam','rainPoint'].includes(k))delete v.settings[k];}
+      if(object(v.settings))for(const k of Object.keys(v.settings))if(!['base','tab','soilUnit','finSeason','instHide','lastBackup','layers','logos','colArea','colTeam','rainPoint'].includes(k))delete v.settings[k];}
     return store==='blobs'?v:JSON.parse(JSON.stringify(v,(k,x)=>{if(typeof x==='number'&&!Number.isFinite(x))fail('Número inválido no backup.');return x;}));}
   function pairs(input,store){const rows=input instanceof Map?[...input]:input||[];if(!Array.isArray(rows)||rows.length>100000)fail('Lista inválida: '+store);
     const keys=new Set();return rows.map(p=>{if(!Array.isArray(p)||p.length!==2||!validId(p[0])||keys.has(p[0]))fail('Chave inválida ou repetida: '+store);keys.add(p[0]);return p;});}

@@ -1,5 +1,7 @@
 -- AgroMapa cloud core. Apply to a dedicated Supabase project with Auth enabled.
 -- Every mutation runs through one caller-authenticated RPC. No service key is required.
+-- Roles: owner (creator) and admin manage members and all data; manager edits all data and invites agronomist/viewer;
+-- agronomist edits field data without finance; viewer reads without finance.
 begin;
 create schema if not exists agro_private;
 revoke all on schema agro_private from public, anon;
@@ -13,7 +15,7 @@ create table public.agromapa_farms (
 );
 create table public.agromapa_members (
   farm_id uuid references public.agromapa_farms(id) on delete cascade, user_id uuid references auth.users(id) on delete cascade,
-  role text not null check(role in ('owner','manager','agronomist','viewer')), primary key(farm_id,user_id)
+  role text not null check(role in ('owner','admin','manager','agronomist','viewer')), primary key(farm_id,user_id)
 );
 create index agromapa_members_user on public.agromapa_members(user_id,farm_id);
 create table public.agromapa_records (
@@ -27,7 +29,7 @@ create index agromapa_records_cursor on public.agromapa_records(farm_id,revision
 create table public.agromapa_profiles (user_id uuid primary key references auth.users(id) on delete cascade,name text not null check(length(name) between 1 and 120));
 create table agro_private.invites (
   token_hash text primary key, farm_id uuid not null references public.agromapa_farms(id) on delete cascade,
-  role text not null check(role in ('manager','agronomist','viewer')), created_by uuid not null references auth.users(id),
+  role text not null check(role in ('admin','manager','agronomist','viewer')), created_by uuid not null references auth.users(id),
   expires_at timestamptz not null default now()+interval '7 days', used_by uuid references auth.users(id), used_at timestamptz
 );
 alter table public.agromapa_farms enable row level security;
@@ -46,7 +48,7 @@ grant execute on function agro_private.farm_role(uuid) to authenticated;
 create policy farm_read on public.agromapa_farms for select to authenticated using(agro_private.farm_role(id) is not null);
 create policy member_read on public.agromapa_members for select to authenticated using(agro_private.farm_role(farm_id) is not null);
 create policy record_read on public.agromapa_records for select to authenticated using(
-  agro_private.farm_role(farm_id) is not null and (kind<>'finance' or agro_private.farm_role(farm_id) in ('owner','manager'))
+  agro_private.farm_role(farm_id) is not null and (kind<>'finance' or agro_private.farm_role(farm_id) in ('owner','admin','manager'))
 );
 create policy profile_self on public.agromapa_profiles for select to authenticated using(user_id=auth.uid());
 
@@ -82,7 +84,7 @@ begin
     if inv.used_at is not null or inv.expires_at<now() then raise exception 'Invite expired or already used' using errcode='22023'; end if;
     -- A removed/demoted inviter cannot grant new access using an old link.
     select role into role_name from public.agromapa_members where farm_id=fid and user_id=inv.created_by;
-    if role_name is null or role_name not in ('owner','manager') or (inv.role='manager' and role_name<>'owner') then raise exception 'Invite revoked' using errcode='22023'; end if;
+    if role_name is null or role_name not in ('owner','admin','manager') or (inv.role in ('admin','manager') and role_name not in ('owner','admin')) then raise exception 'Invite revoked' using errcode='22023'; end if;
     insert into public.agromapa_members(farm_id,user_id,role) values(fid,uid,inv.role) on conflict do nothing;
     update agro_private.invites set used_by=uid,used_at=now() where token_hash=hash_value;
     return (select jsonb_build_object('farm_id',fid,'name',x.name,'role',m.role) from public.agromapa_farms x join public.agromapa_members m on m.farm_id=x.id where x.id=fid and m.user_id=uid);
@@ -113,7 +115,7 @@ begin
       if change?'deleted' and jsonb_typeof(change->'deleted')<>'boolean' then raise exception 'Invalid deletion flag' using errcode='22023'; end if;
       deleted_value:=coalesce((change->>'deleted')::boolean,false); base:=(change->>'base_version')::bigint;
       if base is not null and (base<1 or base>9007199254740991) then raise exception 'Invalid base version' using errcode='22023'; end if;
-      authorized:=role_name in ('owner','manager') or (role_name='agronomist' and kind_name not in ('farm','finance'));
+      authorized:=role_name in ('owner','admin','manager') or (role_name='agronomist' and kind_name not in ('farm','finance'));
       if not authorized or (kind_name='farm' and (rid<>fid or deleted_value)) then results:=results||jsonb_build_array(jsonb_build_object('status','denied')); continue; end if;
       if (change->'data'->>'farmId') is not null and change->'data'->>'farmId'<>fid::text then raise exception 'Cross-farm record' using errcode='22023'; end if;
       data_value:=(change->'data')-array['cloud','_members','_role','_bSeeded','thumb'];
@@ -146,24 +148,24 @@ begin
     cursor_value:=coalesce(nullif(payload->>'since','')::bigint,0); ceiling:=f.revision;
     if cursor_value<0 or cursor_value>ceiling then raise exception 'Invalid cursor; reset synchronization cursor' using errcode='22023'; end if;
     select coalesce(jsonb_agg(jsonb_build_object('table',r.kind,'id',r.id,'data',r.data,'deleted',r.deleted,'version',r.version) order by r.revision),'[]'),max(r.revision),count(*)
-      into changes,last_revision,count_rows from (select * from public.agromapa_records where farm_id=fid and revision>cursor_value and revision<=ceiling and (kind<>'finance' or role_name in ('owner','manager')) order by revision limit 200) r;
-    has_more:=exists(select 1 from public.agromapa_records where farm_id=fid and revision>coalesce(last_revision,cursor_value) and revision<=ceiling and (kind<>'finance' or role_name in ('owner','manager')));
-    select coalesce(jsonb_agg(jsonb_build_object('user_id',m.user_id,'role',m.role,'name',p.name,'email',case when role_name in ('owner','manager') or m.user_id=uid then u.email else null end) order by m.user_id),'[]') into members
+      into changes,last_revision,count_rows from (select * from public.agromapa_records where farm_id=fid and revision>cursor_value and revision<=ceiling and (kind<>'finance' or role_name in ('owner','admin','manager')) order by revision limit 200) r;
+    has_more:=exists(select 1 from public.agromapa_records where farm_id=fid and revision>coalesce(last_revision,cursor_value) and revision<=ceiling and (kind<>'finance' or role_name in ('owner','admin','manager')));
+    select coalesce(jsonb_agg(jsonb_build_object('user_id',m.user_id,'role',m.role,'name',p.name,'email',case when role_name in ('owner','admin','manager') or m.user_id=uid then u.email else null end) order by m.user_id),'[]') into members
       from public.agromapa_members m left join public.agromapa_profiles p on p.user_id=m.user_id left join auth.users u on u.id=m.user_id where m.farm_id=fid;
     return jsonb_build_object('changes',changes,'farm',jsonb_build_object('data',f.data,'name',f.name,'version',f.version),'members',members,'role',role_name,'cursor',(case when has_more then last_revision else ceiling end)::text,'more',has_more);
   elsif action='invites.create' then
     requested_role:=payload->>'role';
-    if role_name not in ('owner','manager') or requested_role is null or requested_role not in ('manager','agronomist','viewer') or (requested_role='manager' and role_name<>'owner') then raise exception 'Role not permitted' using errcode='42501'; end if;
+    if role_name not in ('owner','admin','manager') or requested_role is null or requested_role not in ('admin','manager','agronomist','viewer') or (requested_role in ('admin','manager') and role_name not in ('owner','admin')) then raise exception 'Role not permitted' using errcode='42501'; end if;
     if (select count(*) from agro_private.invites where created_by=uid and expires_at>now() and used_at is null)>=100 then raise exception 'Too many pending invitations' using errcode='22023'; end if;
     token:=replace(gen_random_uuid()::text,'-','')||replace(gen_random_uuid()::text,'-','');
     insert into agro_private.invites(token_hash,farm_id,role,created_by) values(encode(sha256(convert_to(token,'UTF8')),'hex'),fid,requested_role,uid);
     return jsonb_build_object('token',token);
   elsif action in ('members.role','members.remove') then
-    if role_name<>'owner' then raise exception 'Only the owner can manage members' using errcode='42501'; end if;
+    if role_name not in ('owner','admin') then raise exception 'Only the owner and administrators can manage members' using errcode='42501'; end if;
     target:=(payload->>'user_id')::uuid;
     if target is null or target=f.owner_id then raise exception 'Cannot modify owner' using errcode='22023'; end if;
     if action='members.remove' then delete from public.agromapa_members where farm_id=fid and user_id=target;
-    else requested_role:=payload->>'role'; if requested_role is null or requested_role not in ('manager','agronomist','viewer') then raise exception 'Invalid role' using errcode='22023'; end if;
+    else requested_role:=payload->>'role'; if requested_role is null or requested_role not in ('admin','manager','agronomist','viewer') then raise exception 'Invalid role' using errcode='22023'; end if;
       update public.agromapa_members set role=requested_role where farm_id=fid and user_id=target;
     end if;
     return '{"ok":true}';
@@ -184,7 +186,7 @@ end $$;
 revoke all on function agro_private.file_role(text) from public,anon;
 grant execute on function agro_private.file_role(text) to authenticated;
 create policy agromapa_photo_read on storage.objects for select to authenticated using(bucket_id='farm-files' and agro_private.file_role(name) is not null);
-create policy agromapa_photo_insert on storage.objects for insert to authenticated with check(bucket_id='farm-files' and agro_private.file_role(name) in ('owner','manager','agronomist'));
-create policy agromapa_photo_update on storage.objects for update to authenticated using(bucket_id='farm-files' and agro_private.file_role(name) in ('owner','manager','agronomist')) with check(bucket_id='farm-files' and agro_private.file_role(name) in ('owner','manager','agronomist'));
-create policy agromapa_photo_delete on storage.objects for delete to authenticated using(bucket_id='farm-files' and agro_private.file_role(name) in ('owner','manager','agronomist'));
+create policy agromapa_photo_insert on storage.objects for insert to authenticated with check(bucket_id='farm-files' and agro_private.file_role(name) in ('owner','admin','manager','agronomist'));
+create policy agromapa_photo_update on storage.objects for update to authenticated using(bucket_id='farm-files' and agro_private.file_role(name) in ('owner','admin','manager','agronomist')) with check(bucket_id='farm-files' and agro_private.file_role(name) in ('owner','admin','manager','agronomist'));
+create policy agromapa_photo_delete on storage.objects for delete to authenticated using(bucket_id='farm-files' and agro_private.file_role(name) in ('owner','admin','manager','agronomist'));
 commit;
